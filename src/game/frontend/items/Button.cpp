@@ -13,13 +13,11 @@ namespace YimMenu
 
 	void Button::Draw()
 	{
-		if (ImGui::Button(m_Name.data(), m_Size))
+		if (ImGui::Button(m_Name.c_str(), m_Size))
 		{
 			if (m_OnClick != nullptr)
 			{
-				FiberPool::Push([&] {
-					m_OnClick();
-				});
+				FiberPool::Push(m_OnClick);
 			}
 		}
 	}

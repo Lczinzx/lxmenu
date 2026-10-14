@@ -37,9 +37,9 @@ namespace YimMenu
 	{
 		state = ClampCommandValue(state, m_Min, m_Max);
 		m_State = state;
-		FiberPool::Push([this] {
+		FiberPool::Push(GuardCallback([this] {
 			OnChange();
-		});
+		}));
 		MarkDirty();
 	}
 

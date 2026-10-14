@@ -1,5 +1,6 @@
 #pragma once
 #include "core/util/Joaat.hpp"
+#include "DeferredCallback.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -10,6 +11,7 @@ namespace YimMenu
 	{
 	private:
 		int m_NumArgs = 0; // TODO: currently unused
+		DeferredCallbackOwner m_DeferredCallbacks;
 
 	protected:
 		virtual void OnCall() = 0;
@@ -23,6 +25,10 @@ namespace YimMenu
 		Command(std::string name, std::string label, std::string description, int num_args = 0);
 		virtual ~Command() = default;
 		void Call();
+		std::function<void()> GuardCallback(std::function<void()> callback) const
+		{
+			return m_DeferredCallbacks.Guard(std::move(callback));
+		}
 
 		// Lua-created commands override this so runtime commands don't leave entries behind in the config file.
 		virtual bool ShouldSaveState() const

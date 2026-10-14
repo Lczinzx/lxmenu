@@ -50,7 +50,7 @@ Saída: `build/lxmenu.dll`. Os testes simulam chamadas GTA e não abrem o jogo.
 
 ## Atualizações
 
-Alterações de código enviadas para `main` acionam o GitHub Actions: compilar, testar offline e publicar nova release com DLL e SHA-256. Versões anteriores permanecem disponíveis. Falhas de compilação/testes impedem a publicação daquela execução.
+Alterações de código enviadas para `main` acionam compilação e testes offline no GitHub Actions, sem publicar uma release automaticamente. A publicação exige execução manual do workflow com `publish` habilitado, depois da revisão. Versões anteriores permanecem disponíveis. Falhas de compilação/testes impedem a publicação daquela execução.
 
 O link de download acompanha a release mais recente. [Processo de atualização](docs/UPDATES.md).
 

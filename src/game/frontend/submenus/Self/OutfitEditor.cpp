@@ -1,6 +1,7 @@
 #include "OutfitEditor.hpp"
 #include "game/frontend/items/Items.hpp"
 #include "core/backend/FiberPool.hpp"
+#include "core/backend/OrderedCallbacks.hpp"
 #include "game/backend/Outfit.hpp"
 #include "game/backend/OutfitValidation.hpp"
 #include "core/frontend/Notifications.hpp"
@@ -23,16 +24,32 @@ namespace YimMenu
 		int cachedPed = 0;
 		std::uint32_t cachedModel = 0;
 		std::chrono::steady_clock::time_point nextRefresh{};
+		OrderedCallbacks actions;
 
 	public:
 		std::recursive_mutex mutex;
+
+		void QueueAction(std::function<void()> action)
+		{
+			if (actions.Push(std::move(action)))
+				FiberPool::Push([this] {
+					try { actions.Drain(); }
+					catch (const std::exception& e)
+					{
+						std::lock_guard lock(mutex);
+						ready = false; refreshing = false; listReady = false;
+						LOG(WARNING) << "Editor de trajes: " << e.what();
+						Notifications::Show("Traje", "Uma ação do editor falhou. Atualize o personagem e tente novamente.", NotificationType::Error);
+					}
+				});
+		}
 
 		void EnsureReady()
 		{
 			if (!refreshing && !(ready && ImGui::IsAnyItemActive()) && std::chrono::steady_clock::now() >= nextRefresh)
 			{
 				refreshing = true;
-				FiberPool::Push([this] {
+				QueueAction([this] {
 					std::lock_guard lock(mutex);
 					RefreshStats();
 					refreshing = false;
@@ -44,7 +61,7 @@ namespace YimMenu
 
 		void QueueListRefresh()
 		{
-			FiberPool::Push([this, selectedFolder = folder] {
+			QueueAction([this, selectedFolder = folder] {
 				std::lock_guard lock(mutex);
 				if (selectedFolder != folder) return;
 				Outfit::OutfitEditor::RefreshList(folder, folders, files);
@@ -54,7 +71,7 @@ namespace YimMenu
 
 		void QueueEdit(int id, Outfit::ComponentData item, bool isProp)
 		{
-			FiberPool::Push([this, id, item, isProp, handle = cachedPed, model = cachedModel] {
+			QueueAction([this, id, item, isProp, handle = cachedPed, model = cachedModel] {
 				std::lock_guard lock(mutex);
 				auto ped = Self::GetPed();
 				if (!ped || ped.GetHandle() != handle || ped.GetModel() != model) { RefreshStats(); return; }
@@ -219,7 +236,7 @@ namespace YimMenu
 				const auto fileName = TrimString(outfitName);
 				const auto createdFolder = TrimString(newFolder);
 				const auto destination = Outfit::OutfitSaveFolder(folder, createdFolder, saveToNewFolder);
-				FiberPool::Push([this, fileName, createdFolder, destination, previousFolder = folder, saveToNewFolder] {
+				QueueAction([this, fileName, createdFolder, destination, previousFolder = folder, saveToNewFolder] {
 					std::lock_guard lock(mutex);
 					if (!fileName.size())
 					{
@@ -254,7 +271,7 @@ namespace YimMenu
 				ImGui::BeginDisabled(file.empty() || !ready);
 				if (ImGui::Button("Aplicar traje selecionado"))
 				{
-					FiberPool::Push([this, selectedFolder = folder, selectedFile = file, includeHair = applyHair] {
+					QueueAction([this, selectedFolder = folder, selectedFile = file, includeHair = applyHair] {
 						std::lock_guard lock(mutex);
 						Outfit::OutfitEditor::ApplyOutfitFromJson(selectedFolder, selectedFile, includeHair);
 						RefreshStats();
@@ -295,12 +312,12 @@ namespace YimMenu
 			std::lock_guard lock(editor.mutex);
 			editor.EnsureReady();
 			if (ImGui::Button("Atualizar estat\u00edsticas"))
-				FiberPool::Push([] {
+				editor.QueueAction([] {
 					editor.RefreshStats();
 				});
 			ImGui::SameLine();
 			if (ImGui::Button("Traje aleat\u00f3rio"))
-				FiberPool::Push([] {
+				editor.QueueAction([] {
 					std::lock_guard lock(editor.mutex);
 					if (Self::GetPed()) Self::GetPed().RandomizeOutfit2();
 					editor.RefreshStats();

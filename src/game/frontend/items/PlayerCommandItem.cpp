@@ -24,10 +24,13 @@ namespace YimMenu
 		{
             auto selected = Players::GetSelected();
             if (selected.IsValid())
-                FiberPool::Push([this, rid = selected.GetRID()] {
+            {
+                auto command = m_Command;
+                FiberPool::Push(command->GuardCallback([command, rid = selected.GetRID()] {
                     auto target = Players::GetByRID(rid);
-                    if (target.IsValid()) m_Command->Call(target);
-                });
+                    if (target.IsValid()) command->Call(target);
+                }));
+            }
 		}
 
 		if (ImGui::IsItemHovered())

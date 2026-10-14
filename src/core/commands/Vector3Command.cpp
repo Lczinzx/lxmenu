@@ -1,5 +1,6 @@
 #include "Vector3Command.hpp"
 #include "core/backend/FiberPool.hpp"
+#include "NumericState.hpp"
 
 namespace YimMenu
 {
@@ -17,12 +18,8 @@ namespace YimMenu
 
 	void Vector3Command::LoadState(nlohmann::json& value)
 	{
-		if (value.is_object())
-		{
-			m_State.x = value["x"];
-			m_State.y = value["y"];
-			m_State.z = value["z"];
-		}
+		if (const auto decoded = ReadCommandComponents<3>(value, {"x", "y", "z"}))
+			m_State = {(*decoded)[0], (*decoded)[1], (*decoded)[2]};
 	}
 
 	Vector3Command::Vector3Command(std::string name, std::string label, std::string description, rage::fvector3 def_val) :
@@ -38,10 +35,11 @@ namespace YimMenu
 
 	void Vector3Command::SetState(const rage::fvector3& state)
 	{
-		FiberPool::Push([this] {
-			OnChange();
-		});
+		if (!std::isfinite(state.x) || !std::isfinite(state.y) || !std::isfinite(state.z)) return;
 		m_State = state;
+		FiberPool::Push(GuardCallback([this] {
+			OnChange();
+		}));
 		MarkDirty();
 	}
 }

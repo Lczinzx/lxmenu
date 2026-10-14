@@ -1,5 +1,6 @@
 #include "ColorCommand.hpp"
 #include "core/backend/FiberPool.hpp"
+#include "NumericState.hpp"
 
 namespace
 {
@@ -26,21 +27,8 @@ namespace YimMenu
 
 	void ColorCommand::LoadState(nlohmann::json& value)
 	{
-		if (value.is_object())
-		{
-			m_State.x = value["r"];
-			m_State.y = value["g"];
-			m_State.z = value["b"];
-			m_State.w = value["a"];
-		}
-		else if (value.is_array())
-		{
-			auto arr = value.get<std::array<float, 4>>();
-			m_State.x = arr[0];
-			m_State.y = arr[1];
-			m_State.z = arr[2];
-			m_State.w = arr[3];
-		}
+		if (const auto decoded = ReadCommandComponents<4>(value, {"r", "g", "b", "a"}, true))
+			m_State = {(*decoded)[0], (*decoded)[1], (*decoded)[2], (*decoded)[3]};
 	}
 
 	ColorCommand::ColorCommand(std::string name, std::string label, std::string description, ImVec4 color) :
@@ -56,12 +44,13 @@ namespace YimMenu
 
 	void ColorCommand::SetState(ImVec4 state)
 	{
+		if (!std::isfinite(state.x) || !std::isfinite(state.y) || !std::isfinite(state.z) || !std::isfinite(state.w)) return;
 		if (!AreColorsEqual(m_State, state))
 		{
-			FiberPool::Push([this] {
-				OnChange();
-			});
 			m_State = state;
+			FiberPool::Push(GuardCallback([this] {
+				OnChange();
+			}));
 			MarkDirty();
 		}
 	}

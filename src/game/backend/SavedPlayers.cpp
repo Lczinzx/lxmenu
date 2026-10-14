@@ -73,7 +73,7 @@ namespace YimMenu
 		{
 			Notifications::Show("Acompanhamento de jogadores", std::format("Agora \u00e9 poss\u00edvel entrar na sess\u00e3o de {}", saved_data.m_Name));
 		}
-		else if (saved_data.m_FetchedData->m_GameState == FetchedPlayerData::GameState::INVALID && saved_data.m_FetchedData->m_GameState != FetchedPlayerData::GameState::INVALID && Features::_NotifyWhenOnline.GetState())
+		else if (saved_data.m_FetchedData->m_GameState == FetchedPlayerData::GameState::INVALID && fetched_data.m_GameState != FetchedPlayerData::GameState::INVALID && Features::_NotifyWhenOnline.GetState())
 		{
 			Notifications::Show("Acompanhamento de jogadores", std::format("{} ficou online", saved_data.m_Name));
 		}

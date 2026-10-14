@@ -53,7 +53,7 @@ namespace YimMenu
 
 		// One worker per command: a LIFO job pool must not reorder its callbacks.
 		if (enqueue)
-			FiberPool::Push([this] { ApplyPendingState(); });
+			FiberPool::Push(GuardCallback([this] { ApplyPendingState(); }));
 		MarkDirty();
 	}
 

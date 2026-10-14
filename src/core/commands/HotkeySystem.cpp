@@ -124,9 +124,9 @@ namespace YimMenu
 								command->Call();
 							else
 							{
-								FiberPool::Push([command] {
+								FiberPool::Push(command->GuardCallback([command] {
 									command->Call();
-								});
+								}));
 							}
 						}
 						m_LastHotkeyTriggerTime = std::chrono::system_clock::now();

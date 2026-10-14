@@ -23,8 +23,8 @@ namespace YimMenu
 		void Draw() override;
 
 	private:
-		std::string_view m_Name;
-		std::string_view m_Information;
+		std::string m_Name;
+		std::string m_Information;
 		std::function<void()> m_OnClick;
 		ImVec2 m_Size;
 	};

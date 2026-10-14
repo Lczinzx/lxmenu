@@ -3,6 +3,8 @@
 #include <cmath>
 #include <limits>
 #include <optional>
+#include <array>
+#include <nlohmann/json.hpp>
 
 namespace YimMenu
 {
@@ -25,5 +27,25 @@ namespace YimMenu
 	{
 		if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<float>::max()) return std::nullopt;
 		return ClampCommandValue(static_cast<float>(value), minimum, maximum);
+	}
+
+	// Decode the entire value before changing any component of a command.
+	template<std::size_t N>
+	std::optional<std::array<float, N>> ReadCommandComponents(const nlohmann::json& value,
+	    const std::array<const char*, N>& keys, bool allowArray = false)
+	{
+		if (!value.is_object() && !(allowArray && value.is_array() && value.size() == N))
+			return std::nullopt;
+		std::array<float, N> result{};
+		for (std::size_t i = 0; i < N; ++i)
+		{
+			if (value.is_object() && !value.contains(keys[i])) return std::nullopt;
+			const nlohmann::json& component = value.is_object() ? value.at(keys[i]) : value.at(i);
+			if (!component.is_number()) return std::nullopt;
+			const auto decoded = ReadCommandFloat(component.get<double>(), std::nullopt, std::nullopt);
+			if (!decoded) return std::nullopt;
+			result[i] = *decoded;
+		}
+		return result;
 	}
 }

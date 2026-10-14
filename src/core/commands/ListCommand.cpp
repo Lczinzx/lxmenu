@@ -40,9 +40,9 @@ namespace YimMenu
 	{
         if (!m_List.empty() && !std::ranges::any_of(m_List, [&](const auto& item) { return item.first == state; })) return;
         m_State = state;
-        FiberPool::Push([this] {
+        FiberPool::Push(GuardCallback([this] {
             OnChange();
-        });
+        }));
 		MarkDirty();
 	}
 

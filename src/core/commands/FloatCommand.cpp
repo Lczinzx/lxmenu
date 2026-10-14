@@ -38,9 +38,9 @@ namespace YimMenu
 		const auto normalized = ReadCommandFloat(state, m_Min, m_Max);
 		if (!normalized) return;
 		m_State = *normalized;
-		FiberPool::Push([this] {
+		FiberPool::Push(GuardCallback([this] {
 			OnChange();
-		});
+		}));
 		MarkDirty();
 	}
 

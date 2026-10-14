@@ -27,7 +27,7 @@ Esse modo prioriza usuários compatíveis no matchmaking. Não é uma correção
 
 ## O que os testes comprovam
 
-As 121 verificações offline cobrem validação de trajes, estados numéricos e booleanos, listas, seleção de atributos requisições de dinheiro e o comando real de sessão normal de amigos, com chamadas do jogo simuladas. Chamadas ao GTA são simuladas. Um contexto ImGui real verifica IDs de controles. A suíte não abre nem injeta a DLL no GTA.
+As verificações offline cobrem validação de trajes, estados numéricos e booleanos, coordenadas, cores, listas, seleção de atributos, requisições de dinheiro e o comando real de sessão normal de amigos, com chamadas do jogo simuladas. Um contexto ImGui real verifica IDs de controles e clique de botão. Há regressões para callbacks de comandos removidos e ordem das ações no editor de trajes. A suíte não abre nem injeta a DLL no GTA.
 
 Compilação e testes offline não comprovam permanência em uma sessão, compatibilidade com toda atualização do jogo ou salvamento na conta. Quando FSL está presente, progressão pode ficar no armazenamento local, conforme a documentação da base.
 
@@ -46,3 +46,11 @@ Amostras são lidas uma vez por segundo. Mudanças geram registros; períodos es
 O diagnóstico não modifica a conexão, não tenta reconectar e não identifica sozinho a causa da queda. Sem logs reais do GTA, heartbeat é uma hipótese compatível com a limitação documentada, não um diagnóstico comprovado deste caso. A revisão das rotinas pesquisadas não encontrou uma saída automática do lxmenu a cada cinco minutos: o valor de 300000 ms em NoIdleKick pertence a um aviso de inatividade, e NETWORK_BAIL no menu de depuração depende de clique.
 
 O preparo normal também foi corrigido para abortar se as opções forem alteradas enquanto aguarda callbacks. Isso evita iniciar uma entrada com a configuração normal cancelada durante a espera.
+
+## Revisão antes de publicar
+
+A nova DLL permanece em revisão. Pushes e pull requests compilam e testam, sem criar uma release automaticamente. A publicação exige execução manual com `publish=true` em `main`, depois da revisão. Releases existentes não são sobrescritas.
+
+Corrigidos carregamento parcial de coordenadas/cores inválidas, ordem de atualização antes do callback, cópia delimitada de nomes de conta, callbacks pendentes de comandos removidos, ações invertidas no editor de trajes, duração dos rótulos/callbacks de botões e uma condição impossível no aviso de jogador online. A proteção de callbacks pendentes não sincroniza destruição concorrente com callbacks já em execução.
+
+Permanência em públicas e sessões de amigos, efeitos das funções no jogo e compatibilidade com a versão instalada continuam exigindo validação no GTA. Nenhuma aprovação offline representa certificação de funcionamento total.

@@ -4,7 +4,7 @@ import sys
 import tempfile
 
 folder = Path(sys.argv[1]).resolve()
-names = ['numeric_test', 'list_test', 'bool_test', 'bool_async_test', 'money_plan_test', 'money_command_test', 'imgui_ids_test', 'skills_test', 'skills_command_test', 'friends_command_test', 'session_trace_test']
+names = ['numeric_test', 'component_test', 'account_name_test', 'ordered_callbacks_test', 'button_test', 'list_test', 'bool_test', 'bool_async_test', 'money_plan_test', 'money_command_test', 'imgui_ids_test', 'skills_test', 'skills_command_test', 'friends_command_test', 'session_trace_test']
 results = []
 for name in names:
     run = subprocess.run([str(folder / (name + '.exe'))], cwd=folder, capture_output=True, text=True, check=True)

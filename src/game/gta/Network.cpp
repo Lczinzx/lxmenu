@@ -1,4 +1,5 @@
 #include "Network.hpp"
+#include "AccountName.hpp"
 #include "core/backend/ScriptMgr.hpp"
 #include "core/frontend/Notifications.hpp"
 #include "game/backend/NativeHooks.hpp"
@@ -63,10 +64,10 @@ namespace YimMenu::Network
 
 	void JoinRockstarId(std::uint64_t id)
 	{
-		rage::rlSessionByGamerTaskResult result;
-		rage::rlTaskStatus status;
+		rage::rlSessionByGamerTaskResult result{};
+		rage::rlTaskStatus status{};
 		rage::rlGamerHandle handle(id);
-		bool success;
+		bool success = false;
 
 		if (Pointers.GetSessionByGamerHandle(0, &handle, 1, &result, 1, &success, &status))
 		{
@@ -99,9 +100,9 @@ namespace YimMenu::Network
 		auto results = std::make_unique<rage::rlGetAvatarsResults>();
 		auto players = std::make_unique<rage::rlGetAvatarsPlayerList>();
 
-		rage::rlGetAvatarsContext context;
+		rage::rlGetAvatarsContext context{};
 
-		strncpy(players->m_PlayerNames[0], name.data(), sizeof(players->m_PlayerNames[0]));
+		if (!CopyAccountName(players->m_PlayerNames[0], name)) return std::nullopt;
 		players->m_NumEntries = 1;
 
 		context.m_Type = rage::rlGetAvatarsContext::Type::BY_NICKNAME;
