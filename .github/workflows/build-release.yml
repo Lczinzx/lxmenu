@@ -61,20 +61,21 @@ jobs:
         shell: pwsh
         run: |
           $tag = "build-$env:GITHUB_RUN_NUMBER"
+          $results = Get-Content -Raw build/offline-tests/results.txt
+          $checks = [regex]::Matches($results, '(?m)^PASS ').Count
           $notes = @"
-          Compilacao experimental do lxmenu para GTA V Online Enhanced.
+          Versão experimental do lxmenu para GTA V Online Enhanced em Windows x64.
 
-          Codigo-fonte: $env:GITHUB_SHA
-          A DLL foi compilada e passou nos testes offline. GTA nao foi executado nesta verificacao.
-          Novo comando em Rede > Sessao > Entrar: Criar sessao normal de amigos. Ele desativa busca exclusiva e entrada rapida antes de solicitar sessao fechada de amigos. Essas preferencias ficam salvas.
-          Entrada por nome/ID: opcao Entrada normal em sessao de amigo aplica o mesmo preparo. Nome e ID ficam capturados no clique.
-          Busca exclusiva desativada por padrao em instalacoes novas. Nao ha garantia de permanencia em sessoes convencionais nem correcao de heartbeat nesta versao.
-          Preparar entrada pelo Home observa abertura do Social Club e aplica configuracao normal uma vez quando nao ha transicao ativa. Convites e selecao de sessao continuam pelo GTA.
-          Restauracao de opcoes serializada para evitar callbacks fora de ordem; estados e callbacks pendentes testados.
-          Diagnostico passivo em Rede > Sessao > Entrar: Registrar diagnostico de sessao. Linhas [lxmenu session] no cout.log registram estados e quantidade de jogadores; nao atribuem causa nem alteram conexao.
-          Preparo de entrada aborta se as opcoes forem alteradas durante a espera.
-          Dinheiro experimental nao tem credito online confirmado. RP para terceiros nao esta implementado.
-          Consulte README e docs/STATUS.md. Arquivos: lxmenu.dll, SHA256SUMS.txt.
+          Corrigidos campos de coordenadas/cores com configuração inválida ou aplicação parcial, callbacks pendentes de comandos removidos, rótulos e callbacks de botões e ações do editor de trajes que podiam executar em ordem inversa. Corrigidas também a cópia delimitada de nomes de conta e a condição do aviso de jogador online.
+
+          Diagnóstico passivo em Rede > Sessão > Entrar: Registrar diagnóstico de sessão. Linhas [lxmenu session] no cout.log registram estados e quantidade de jogadores. O preparo normal aborta se as opções mudarem durante a espera. A entrada pelo Home continua observando a abertura do Social Club, preservando convites e seleção pelo GTA.
+
+          Verificação: compilação x64 e $checks verificações offline aprovadas, incluindo clique real no ImGui e regressões de campos, filas e comandos removidos. Chamadas GTA são simuladas; o jogo não foi aberto. Não certifica funcionamento total, efeitos ou salvamento online.
+
+          Quedas em públicas e sessões de amigos continuam sem solução comprovada. Nenhuma alteração de anticheat ou autenticação de heartbeat nesta versão. Dinheiro para terceiros permanece experimental, sem crédito confirmado; RP para terceiros não está implementado.
+
+          Código-fonte correspondente: $env:GITHUB_SHA
+          Arquivos: lxmenu.dll, SHA256SUMS.txt. Consulte README e docs/STATUS.md.
           "@
           $notes | Set-Content build/release-notes.md -Encoding utf8
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null

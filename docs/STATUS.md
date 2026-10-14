@@ -49,7 +49,7 @@ O preparo normal também foi corrigido para abortar se as opções forem alterad
 
 ## Revisão antes de publicar
 
-A nova DLL permanece em revisão. Pushes e pull requests compilam e testam, sem criar uma release automaticamente. A publicação exige execução manual com `publish=true` em `main`, depois da revisão. Releases existentes não são sobrescritas.
+A revisão offline foi concluída e a publicação experimental foi autorizada. Pushes e pull requests compilam e testam, sem criar uma release automaticamente. A publicação exige execução manual com `publish=true` em `main`, depois da revisão. Releases existentes não são sobrescritas.
 
 Corrigidos carregamento parcial de coordenadas/cores inválidas, ordem de atualização antes do callback, cópia delimitada de nomes de conta, callbacks pendentes de comandos removidos, ações invertidas no editor de trajes, duração dos rótulos/callbacks de botões e uma condição impossível no aviso de jogador online. A proteção de callbacks pendentes não sincroniza destruição concorrente com callbacks já em execução.
 
