@@ -18,6 +18,8 @@ Em instalações novas, **Rede → Simulação de dados → Entrar apenas em ses
 
 **Rede → Sessão → Entrar → Criar sessão normal de amigos** desativa a busca exclusiva e a entrada rápida, espera até dois segundos pelos callbacks de restauração e solicita uma sessão fechada de amigos. Preferências desativadas ficam salvas; não são reativadas dentro da sessão. Para entrar na sessão criada por um amigo, deixe **Entrada normal em sessão de amigo** marcada nos campos de nome/ID Rockstar e pressione Entrar. O mesmo preparo é aplicado a esse caminho; o nome/ID é capturado no clique. A ação não inicia outra transição se houver uma em andamento. Não autentica heartbeat e não comprova que jogadores normais poderão permanecer na sessão.
 
+**Entrada pelo Home/Social Club:** não executa o preparo dos botões de nome/ID do lxmenu. Não foi implementada uma correção de permanência para esse caminho, para públicas ou para sessões normais de amigos com BattlEye desligado. Alterar o caminho de entrada não substitui o heartbeat exigido pelo anfitrião.
+
 Esse modo prioriza usuários compatíveis no matchmaking. Não é uma correção universal de conexão e não autentica o heartbeat exigido por anfitriões convencionais.
 
 ## O que os testes comprovam
