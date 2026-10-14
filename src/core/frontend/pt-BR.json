@@ -1617,5 +1617,7 @@
   "Tiro no máximo": "Tiro no máximo",
   "Define a habilidade de tiro do personagem ativo em 100": "Define a habilidade de tiro do personagem ativo em 100",
   "Furtividade no máximo": "Furtividade no máximo",
-  "Define a furtividade do personagem ativo em 100": "Define a furtividade do personagem ativo em 100"
+  "Define a furtividade do personagem ativo em 100": "Define a furtividade do personagem ativo em 100",
+  "Criar sessão normal de amigos": "Criar sessão normal de amigos",
+  "Cria uma sessão fechada de amigos com busca exclusiva e entrada rápida desativadas. Essas preferências ficam salvas. Não corrige heartbeat nem garante estabilidade online.": "Cria uma sessão fechada de amigos com busca exclusiva e entrada rápida desativadas. Essas preferências ficam salvas. Não corrige heartbeat nem garante estabilidade online."
 }

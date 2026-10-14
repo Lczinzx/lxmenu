@@ -14,7 +14,9 @@ Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface 
 
 ## Sessões e limites
 
-O alvo é **Online Enhanced**, não GTA Legacy. A busca por sessões com usuários compatíveis é o padrão das instalações novas. Preferências já salvas não são sobrescritas.
+O alvo é **Online Enhanced**, não GTA Legacy. A busca exclusiva por usuários compatíveis começa desativada nas instalações novas. Preferências já salvas não são sobrescritas.
+
+Para hospedar amigos, use **Rede → Sessão → Entrar → Criar sessão normal de amigos**. Essa ação desativa a busca exclusiva e a entrada rápida, aguarda a restauração das configurações e solicita uma sessão fechada de amigos pelo fluxo do jogo. Essas duas preferências ficam salvas.
 
 **Não há garantia de conexão 100% estável.** A base documenta desconexões por heartbeat com anfitriões protegidos pelo BattlEye. Selecionar sessões compatíveis não corrige esse requisito em sessões convencionais. Consulte [STATUS.md](docs/STATUS.md).
 

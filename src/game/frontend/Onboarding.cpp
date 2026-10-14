@@ -34,7 +34,7 @@ namespace YimMenu
 			    "O uso do menu em sessões protegidas pelo BattlEye é limitado. A conexão pode ser encerrada após poucos minutos, "
 			    "e novas entradas podem ser temporariamente bloqueadas. Esta interface não corrige essa limitação. "
 			    "Escolha abaixo a preferência de busca de sessões. Essa escolha não garante permanência online.");
-			static int value = 0;
+			static int value = 1;
 			ImGui::RadioButton("Sessões com usuários de menus compatíveis", &value, 0);
 			ImGui::SameLine();
 			ImGui::RadioButton("Sessões convencionais (conexão instável)", &value, 1);

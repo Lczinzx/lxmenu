@@ -27,6 +27,7 @@ namespace YimMenu::Submenus
 		joinSession->AddItem(std::make_shared<CommandItem>("joinsession"_J, "Entrar##session"));
 
 		joinGroup->AddItem(joinSession);
+		joinGroup->AddItem(std::make_shared<CommandItem>("lxfriendssession"_J));
 		joinGroup->AddItem(std::make_shared<ImGuiItem>([] {
 			static std::uint64_t rockstar_id{};
 			static char name_buf[24]{};

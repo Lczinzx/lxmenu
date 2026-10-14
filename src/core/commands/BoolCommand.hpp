@@ -13,7 +13,8 @@ namespace YimMenu
 		virtual void LoadState(nlohmann::json& value) override;
 
 		bool m_State = false;
-		bool m_Ready = false;
+		// A disabled command with no queued callback is already ready.
+		bool m_Ready = true;
 
 	public:
 		BoolCommand(std::string name, std::string label, std::string description, bool def_value = false);

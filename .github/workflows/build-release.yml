@@ -60,7 +60,8 @@ jobs:
 
           Codigo-fonte: $env:GITHUB_SHA
           A DLL foi compilada e passou nos testes offline. GTA nao foi executado nesta verificacao.
-          Sessoes compativeis sao o padrao para instalacoes novas. Nao ha garantia de permanencia em sessoes convencionais nem correcao de heartbeat nesta versao.
+          Novo comando em Rede > Sessao > Entrar: Criar sessao normal de amigos. Ele desativa busca exclusiva e entrada rapida antes de solicitar sessao fechada de amigos. Essas preferencias ficam salvas.
+          Busca exclusiva desativada por padrao em instalacoes novas. Nao ha garantia de permanencia em sessoes convencionais nem correcao de heartbeat nesta versao.
           Dinheiro experimental nao tem credito online confirmado. RP para terceiros nao esta implementado.
           Consulte README e docs/STATUS.md. Arquivos: lxmenu.dll, SHA256SUMS.txt.
           "@

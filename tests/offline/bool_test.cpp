@@ -25,6 +25,7 @@ struct Toggle:YimMenu::BoolCommand{
 void check(bool ok,const char* name){if(!ok)throw std::runtime_error(name);std::cout<<"PASS "<<name<<'\n';}
 int main(){
  Toggle t("toggle","toggle","");
+ check(t.IsReady(),"initial disabled command has no pending callback");
  t.SetState(true);check(t.GetState()&&t.observed&&t.IsReady()&&t.enables==1,"enable sees new state and becomes ready");
  t.SetState(true);check(t.IsReady()&&t.enables==1,"repeated enable does not stop looped feature");
  t.SetState(false);check(!t.observed&&t.IsReady()&&t.disables==1,"disable callback sees disabled state");
