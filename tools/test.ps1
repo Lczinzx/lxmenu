@@ -15,7 +15,7 @@ foreach ($name in $names) {
     if ($name -eq 'skills_command_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'skills_mocks')) }
     $argsForCompiler += @('-I', (Join-Path $testRoot 'outfit_mocks'), '-I', (Join-Path $projectRoot 'src'), '-I', (Join-Path $BuildDir '_deps/json-src/single_include'), '-I', (Join-Path $BuildDir '_deps/imgui-src'), (Join-Path $testRoot "$name.cpp"))
     if ($name -eq 'imgui_ids_test') { $argsForCompiler += (Join-Path $BuildDir 'imgui.lib') }
-    $argsForCompiler += @('-o', (Join-Path $testOutput "$name.exe"))
+    $argsForCompiler += @('-Xlinker', 'ucrt.lib', '-o', (Join-Path $testOutput "$name.exe"))
     & $compiler @argsForCompiler
     if ($LASTEXITCODE -ne 0) { throw "Falha na compilacao do teste $name" }
 }

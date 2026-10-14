@@ -30,10 +30,12 @@ jobs:
           arch: amd64
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=RelWithDebInfo
-      - name: Compile DLL
-        run: cmake --build build --target YimMenuV2 --parallel 4
+      - name: Compile test dependency
+        run: cmake --build build --target imgui --parallel 4
       - name: Offline tests
         run: ./tools/test.ps1
+      - name: Compile DLL
+        run: cmake --build build --target YimMenuV2 --parallel 4
       - name: Prepare download
         shell: pwsh
         run: |
