@@ -31,16 +31,19 @@ namespace YimMenu::Submenus
 		joinGroup->AddItem(std::make_shared<ImGuiItem>([] {
 			static std::uint64_t rockstar_id{};
 			static char name_buf[24]{};
+			static bool normal_friend = true;
+			ImGui::Checkbox("Entrada normal em sessão de amigo", &normal_friend);
 
 			ImGui::SetNextItemWidth(150.0f);
 			ImGui::InputText("Nome de usu\u00e1rio", name_buf, sizeof(name_buf));
 			ImGui::SameLine();
 			if (ImGui::Button("Entrar##username"))
-				FiberPool::Push([] {
-					auto rid = YimMenu::Network::ResolveRockstarId(name_buf);
+				FiberPool::Push([username = std::string(name_buf), normal = normal_friend] {
+					auto rid = YimMenu::Network::ResolveRockstarId(username);
 					if (rid)
 					{
-						YimMenu::Network::JoinRockstarId(*rid);
+						if (normal) YimMenu::Network::JoinNormalFriend(*rid);
+						else YimMenu::Network::JoinRockstarId(*rid);
 					}
 					else
 					{
@@ -52,8 +55,9 @@ namespace YimMenu::Submenus
 			ImGui::InputScalar("ID Rockstar", ImGuiDataType_U64, &rockstar_id);
 			ImGui::SameLine();
 			if (ImGui::Button("Entrar##rid"))
-				FiberPool::Push([] {
-					YimMenu::Network::JoinRockstarId(rockstar_id);
+				FiberPool::Push([rid = rockstar_id, normal = normal_friend] {
+					if (normal) YimMenu::Network::JoinNormalFriend(rid);
+					else YimMenu::Network::JoinRockstarId(rid);
 				});
 		}));
 

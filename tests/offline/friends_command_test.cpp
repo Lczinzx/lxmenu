@@ -20,7 +20,12 @@ void Commands::LoadStateImpl(nlohmann::json&){}
 void Commands::AddBoolCommandImpl(BoolCommand*){}
 void Commands::AddCommandImpl(Command* c){m_Commands[c->GetHash()]=c;}
 Command* Commands::GetCommandImpl(joaat_t h){auto it=m_Commands.find(h);return it==m_Commands.end()?nullptr:it->second;}
-namespace Network {void LaunchJoinType(JoinType type){
+namespace Network {void JoinRockstarId(std::uint64_t id){
+ ++FriendsTest::joinRequests;FriendsTest::lastRid=id;
+ auto p=Commands::GetCommand<BoolCommand>("cheaterpool"_J),f=Commands::GetCommand<BoolCommand>("fastjoin"_J);
+ FriendsTest::readyAtLaunch=!p->GetState()&&!f->GetState()&&p->IsReady()&&f->IsReady();
+}
+void LaunchJoinType(JoinType type){
  if(type!=JoinType::CLOSED_FRIENDS)throw std::runtime_error("wrong session type");
  ++FriendsTest::launches;
  auto p=Commands::GetCommand<BoolCommand>("cheaterpool"_J),f=Commands::GetCommand<BoolCommand>("fastjoin"_J);
@@ -43,5 +48,9 @@ int main(){
  pool.SetState(true);ScriptMgr::Yield();transitionOnYield=true;run();check(launches==2&&transition==1,"transition starting during restoration prevents second transition");
  transition=0;transitionOnYield=false;
  Toggle disabledPool("cheaterpool","",""),disabledFast("fastjoin","","");run();check(launches==3&&readyAtLaunch,"fresh disabled commands do not time out");
+ Network::JoinNormalFriend(0);check(joinRequests==0,"invalid friend ID does not launch request");
+ disabledPool.SetState(true);disabledFast.SetState(true);ScriptMgr::Yield();ScriptMgr::Yield();
+ Network::JoinNormalFriend(987654);check(joinRequests==1&&lastRid==987654&&readyAtLaunch,"friend join uses captured RID after both configurations restore");
+ transition=1;Network::JoinNormalFriend(987654);check(joinRequests==1,"busy transition blocks joining friend host");transition=0;
  disabledPool.SetState(true);ScriptMgr::Yield();skipCallbacks=true;run();check(launches==3&&warnings>0,"restoration timeout does not launch session");jobs.clear();
 }
