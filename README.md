@@ -28,7 +28,7 @@ Baixe `lxmenu.dll` e `SHA256SUMS.txt` na última release. Confira o arquivo:
 Get-FileHash .\lxmenu.dll -Algorithm SHA256
 ```
 
-O menu abre com `INSERT` ou `Ctrl+\`. Configurações, scripts e logs ficam em `%APPDATA%\lxmenu`. Os requisitos de carregamento e limites de conexão seguem a [documentação da base](https://github.com/YimMenu/YimMenuV2#how-to-use).
+O menu abre com `INSERT` ou `Ctrl+\`. Configurações, scripts e logs ficam em `%APPDATA%\lxmenu`. Consulte os requisitos e limites de conexão em [STATUS.md](docs/STATUS.md).
 
 ## Compilar e testar
 
@@ -47,8 +47,6 @@ Alterações de código enviadas para `main` acionam o GitHub Actions: compilar,
 
 O link de download acompanha a release mais recente. [Processo de atualização](docs/UPDATES.md).
 
-## Créditos e licença
+## Licença
 
-Derivado de [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2), inicialmente no commit `4dae1c6ba6aade8b5f05ac1534dcff09cb394ee3`. Versão independente, sem afiliação oficial com os autores da base ou Rockstar Games.
-
-Licença **GPL-2.0** preservada em [LICENSE](LICENSE). Créditos e dependências originais permanecem no código e histórico. O código-fonte correspondente a cada DLL fica no commit/tag da release.
+Distribuído sob a licença **GPL-2.0**, disponível em [LICENSE](LICENSE). Avisos de autoria e dependências permanecem no código e histórico. A origem está registrada na [documentação técnica](docs/STATUS.md#proveniência). O código-fonte correspondente a cada DLL fica no commit/tag da release.
