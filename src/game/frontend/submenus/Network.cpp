@@ -26,6 +26,7 @@ namespace YimMenu::Submenus
 		joinSession->AddItem(std::make_shared<ListCommandItem>("joinsessiontype"_J, "Tipo de sess\u00e3o"));
 		joinSession->AddItem(std::make_shared<CommandItem>("joinsession"_J, "Entrar##session"));
 
+		joinGroup->AddItem(std::make_shared<BoolCommandItem>("lxhomeprepare"_J));
 		joinGroup->AddItem(joinSession);
 		joinGroup->AddItem(std::make_shared<CommandItem>("lxfriendssession"_J));
 		joinGroup->AddItem(std::make_shared<ImGuiItem>([] {

@@ -36,7 +36,7 @@ namespace YimMenu
 
 	bool HotkeySystem::ListenAndApply(int& Hotkey, std::vector<int> Blacklist)
 	{
-		static auto IsKeyBlacklisted = [Blacklist](int Key) -> bool {
+		auto IsKeyBlacklisted = [&Blacklist](int Key) -> bool {
 			for (auto Key_ : Blacklist)
 				if (Key_ == Key)
 					return true;
@@ -61,7 +61,7 @@ namespace YimMenu
 	// Will return the keycode if there are no labels
 	std::string HotkeySystem::GetHotkeyLabel(int HotkeyModifier)
 	{
-		char KeyName[32];
+		char KeyName[32]{};
 		GetKeyNameTextA(MapVirtualKey(HotkeyModifier, MAPVK_VK_TO_VSC) << 16, KeyName, 32);
 
 		if (std::string(KeyName).empty())

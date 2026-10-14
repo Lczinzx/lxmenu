@@ -1619,3 +1619,5 @@
 {"Define a furtividade do personagem ativo em 100", "Define a furtividade do personagem ativo em 100"},
 {"Criar sess\u00e3o normal de amigos", "Criar sess\u00e3o normal de amigos"},
 {"Cria uma sess\u00e3o fechada de amigos com busca exclusiva e entrada r\u00e1pida desativadas. Essas prefer\u00eancias ficam salvas. N\u00e3o corrige heartbeat nem garante estabilidade online.", "Cria uma sess\u00e3o fechada de amigos com busca exclusiva e entrada r\u00e1pida desativadas. Essas prefer\u00eancias ficam salvas. N\u00e3o corrige heartbeat nem garante estabilidade online."},
+{"Preparar entrada pelo Home", "Preparar entrada pelo Home"},
+{"Ao abrir o Social Club, desativa busca exclusiva e entrada r\u00e1pida uma vez. Prefer\u00eancias ficam salvas. Convites continuam pelo GTA. N\u00e3o corrige heartbeat nem garante perman\u00eancia online.", "Ao abrir o Social Club, desativa busca exclusiva e entrada r\u00e1pida uma vez. Prefer\u00eancias ficam salvas. Convites continuam pelo GTA. N\u00e3o corrige heartbeat nem garante perman\u00eancia online."},

@@ -18,6 +18,7 @@ Commands::Commands():IStateSerializer("test"){}
 void Commands::SaveStateImpl(nlohmann::json&){}
 void Commands::LoadStateImpl(nlohmann::json&){}
 void Commands::AddBoolCommandImpl(BoolCommand*){}
+void Commands::AddLoopedCommandImpl(LoopedCommand*){}
 void Commands::AddCommandImpl(Command* c){m_Commands[c->GetHash()]=c;}
 Command* Commands::GetCommandImpl(joaat_t h){auto it=m_Commands.find(h);return it==m_Commands.end()?nullptr:it->second;}
 namespace Network {void JoinRockstarId(std::uint64_t id){
@@ -33,7 +34,9 @@ void LaunchJoinType(JoinType type){
 }}
 }
 #include "../../src/core/commands/BoolCommand.cpp"
+#include "../../src/core/commands/LoopedCommand.cpp"
 #include "../../src/game/features/network/NormalFriendsSession.cpp"
+#include "../../src/game/features/network/HomeSessionPreparation.cpp"
 struct Toggle:YimMenu::BoolCommand{using BoolCommand::BoolCommand;void OnDisable()override{++YimMenu::FriendsTest::restores;}};
 void check(bool b,const char* s){if(!b)throw std::runtime_error(s);std::cout<<"PASS "<<s<<'\n';}
 int main(){
@@ -53,4 +56,12 @@ int main(){
  Network::JoinNormalFriend(987654);check(joinRequests==1&&lastRid==987654&&readyAtLaunch,"friend join uses captured RID after both configurations restore");
  transition=1;Network::JoinNormalFriend(987654);check(joinRequests==1,"busy transition blocks joining friend host");transition=0;
  disabledPool.SetState(true);ScriptMgr::Yield();skipCallbacks=true;run();check(launches==3&&warnings>0,"restoration timeout does not launch session");jobs.clear();
+ skipCallbacks=false;Toggle homePool("cheaterpool","","",true),homeFast("fastjoin","","",true);homePool.Initialize();homeFast.Initialize();
+ auto& home=Features::_HomeSessionPreparation;home.Initialize();int restoredBefore=restores;
+ socialClub=false;home.Tick();check(homePool.GetState()&&homeFast.GetState(),"closed Social Club preserves existing preferences");
+ socialClub=true;home.Tick();check(!homePool.GetState()&&!homeFast.GetState()&&homePool.IsReady()&&homeFast.IsReady()&&restores==restoredBefore+2,"opening Home prepares normal settings without launching another session");
+ check(launches==3&&joinRequests==1,"Home preparation leaves invites and session selection to GTA");
+ homePool.SetState(true);ScriptMgr::Yield();home.Tick();check(homePool.GetState(),"held-open overlay does not repeatedly override user settings");
+ socialClub=false;home.Tick();socialClub=true;home.Tick();check(!homePool.GetState(),"reopening overlay applies normal preparation once again");
+ transition=1;homePool.SetState(true);ScriptMgr::Yield();socialClub=false;home.Tick();socialClub=true;home.Tick();check(homePool.GetState(),"Home preparation leaves active transitions unchanged");transition=0;
 }

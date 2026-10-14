@@ -11,12 +11,16 @@ Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface 
 - Atributos: resistência, força, capacidade pulmonar, direção, pilotagem, tiro e furtividade em 100, juntos ou individualmente.
 - Funções preservadas da base: veículos, teletransporte, inventário, personagem e scripts.
 - Correções em cache, limites numéricos, listas, IDs de controles e seleção de jogadores.
+- Restauração serializada de opções para evitar callbacks fora de ordem.
+- Preparo normal opcional ao abrir o Home/Social Club.
 
 ## Sessões e limites
 
 O alvo é **Online Enhanced**, não GTA Legacy. A busca exclusiva por usuários compatíveis começa desativada nas instalações novas. Preferências já salvas não são sobrescritas.
 
 Para hospedar amigos, use **Rede → Sessão → Entrar → Criar sessão normal de amigos**. Essa ação desativa a busca exclusiva e a entrada rápida, aguarda a restauração das configurações e solicita uma sessão fechada de amigos pelo fluxo do jogo. Essas duas preferências ficam salvas. Para entrar na sessão hospedada por um amigo, use os campos de nome/ID Rockstar com **Entrada normal em sessão de amigo** marcada.
+
+**Rede → Sessão → Entrar → Preparar entrada pelo Home** começa ativado em instalações novas. Ao abrir o Social Club, aplica o preparo normal uma vez, quando não há transição ativa. Desativa busca exclusiva e entrada rápida e mantém essas preferências salvas. Convites e seleção da sessão continuam pelo GTA.
 
 **Não há garantia de conexão 100% estável.** A base documenta desconexões por heartbeat com anfitriões protegidos pelo BattlEye. Selecionar sessões compatíveis não corrige esse requisito em sessões convencionais. Consulte [STATUS.md](docs/STATUS.md).
 

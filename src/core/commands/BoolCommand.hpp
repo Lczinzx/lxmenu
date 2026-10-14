@@ -1,5 +1,6 @@
 #pragma once
 #include "Command.hpp"
+#include <mutex>
 
 namespace YimMenu
 {
@@ -13,8 +14,13 @@ namespace YimMenu
 		virtual void LoadState(nlohmann::json& value) override;
 
 		bool m_State = false;
-		// A disabled command with no queued callback is already ready.
-		bool m_Ready = true;
+
+	private:
+		mutable std::mutex m_StateMutex;
+		bool m_AppliedState = false;
+		bool m_TransitionQueued = false;
+		bool m_ShuttingDown = false;
+		void ApplyPendingState();
 
 	public:
 		BoolCommand(std::string name, std::string label, std::string description, bool def_value = false);
@@ -23,9 +29,6 @@ namespace YimMenu
 		void Initialize();
 		void Shutdown();
 		// returns true unless there's a pending OnEnable()/OnDisable() call that hasn't run yet
-		inline bool IsReady()
-		{
-			return m_Ready;
-		}
+		bool IsReady();
 	};
 }

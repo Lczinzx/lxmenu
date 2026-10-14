@@ -63,6 +63,8 @@ jobs:
           Novo comando em Rede > Sessao > Entrar: Criar sessao normal de amigos. Ele desativa busca exclusiva e entrada rapida antes de solicitar sessao fechada de amigos. Essas preferencias ficam salvas.
           Entrada por nome/ID: opcao Entrada normal em sessao de amigo aplica o mesmo preparo. Nome e ID ficam capturados no clique.
           Busca exclusiva desativada por padrao em instalacoes novas. Nao ha garantia de permanencia em sessoes convencionais nem correcao de heartbeat nesta versao.
+          Preparar entrada pelo Home observa abertura do Social Club e aplica configuracao normal uma vez quando nao ha transicao ativa. Convites e selecao de sessao continuam pelo GTA.
+          Restauracao de opcoes serializada para evitar callbacks fora de ordem; estados e callbacks pendentes testados.
           Dinheiro experimental nao tem credito online confirmado. RP para terceiros nao esta implementado.
           Consulte README e docs/STATUS.md. Arquivos: lxmenu.dll, SHA256SUMS.txt.
           "@
