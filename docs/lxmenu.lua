@@ -1,5 +1,5 @@
 ---@meta
---- YimMenuV2 Lua API definitions for the Lua Language Server (sumneko / LuaLS).
+--- lxmenu Lua API definitions for the Lua Language Server (sumneko / LuaLS).
 ---
 --- This file is annotations only — it is never executed. Point your language
 --- server at it for autocompletion and type checking, e.g. in `.luarc.json`:
@@ -1242,7 +1242,7 @@ function transactions.run_service(category, action, item, value) end
 function transactions.can_use_transactions() end
 
 ------------------------------------------------------------------------------
--- FileMgr (sandboxed to %appdata%/YimMenuV2/scripts)
+-- FileMgr (sandboxed to %appdata%/lxmenu/scripts)
 ------------------------------------------------------------------------------
 
 FileMgr = {}
