@@ -1,8 +1,8 @@
-# YimMenuV2 Lua API
+# lxmenu Lua API
 
-This document lists every global table, class, and function exposed to Lua scripts in YimMenuV2.
+This document lists every global table, class, and function exposed to Lua scripts in lxmenu.
 
-Scripts live in `%appdata%/YimMenuV2/scripts`. Each script runs in its own sandboxed Lua (LuaJIT) state with the globals below already available.
+Scripts live in `%appdata%/lxmenu/scripts`. Each script runs in its own sandboxed Lua (LuaJIT) state with the globals below already available.
 
 In **Settings > Lua Scripts**, click **Open Lua Scripts Folder** to open this directory in Windows Explorer.
 
@@ -48,7 +48,7 @@ The `package` library supports sandboxed module loading. Direct loaders (`load`,
 
 ## require
 
-`require(module_name) -> any` uses Lua's standard module loading and caching in the calling script's state. Files must be descendants of `<MenuRoot>/scripts` (`%appdata%/YimMenuV2/scripts`).
+`require(module_name) -> any` uses Lua's standard module loading and caching in the calling script's state. Files must be descendants of `<MenuRoot>/scripts` (`%appdata%/lxmenu/scripts`).
 
 - At script load, `package.path` is populated with `?.lua` and `?/init.lua` patterns for the scripts directory and its existing subfolders. The root is searched first, followed by subfolders in sorted order. Directory paths containing the case-sensitive substring `disabled` are excluded; loading through those directories is also rejected.
 - `require("helpers.math")` searches for `helpers/math.lua` or `helpers/math/init.lua`. A bare name such as `require("math_helpers")` can also find `helpers/math_helpers.lua`. Reload the script after adding a new module directory to refresh its search path.
@@ -786,7 +786,7 @@ GTA Online network-shop (money) transactions.
 
 ## FileMgr
 
-Sandboxed file access, rooted at `%appdata%/YimMenuV2/scripts`. Paths outside the sandbox raise an error.
+Sandboxed file access, rooted at `%appdata%/lxmenu/scripts`. Paths outside the sandbox raise an error.
 
 | Function | Description |
 | --- | --- |

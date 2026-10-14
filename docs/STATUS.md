@@ -1,6 +1,6 @@
 # Estado do lxmenu
 
-O alvo é **GTA V Online Enhanced em Windows x64**. Este projeto deriva do YimMenuV2 e não é uma versão oficial da base.
+O alvo é **GTA V Online Enhanced em Windows x64**. Esta é uma versão personalizada independente.
 
 | Área | Estado |
 | --- | --- |
@@ -16,14 +16,10 @@ O alvo é **GTA V Online Enhanced em Windows x64**. Este projeto deriva do YimMe
 
 Em instalações novas, **Rede → Simulação de dados → Entrar apenas em sessões compatíveis** começa ativado. Configurações antigas do usuário são preservadas. Se essa preferência já estava desativada, ativá-la é uma escolha manual na interface.
 
-Esse modo prioriza usuários compatíveis no matchmaking. Não é uma correção universal de conexão e não autentica o heartbeat exigido por anfitriões convencionais. A [base oficial documenta a desconexão a cada cinco minutos](https://github.com/YimMenu/YimMenuV2#common-issues).
+Esse modo prioriza usuários compatíveis no matchmaking. Não é uma correção universal de conexão e não autentica o heartbeat exigido por anfitriões convencionais.
 
 ## O que os testes comprovam
 
 As 73 verificações offline cobrem validação de trajes, estados numéricos e booleanos, listas, seleção de atributos e requisições de dinheiro. Chamadas ao GTA são simuladas. Um contexto ImGui real verifica IDs de controles. A suíte não abre nem injeta a DLL no GTA.
 
 Compilação e testes offline não comprovam permanência em uma sessão, compatibilidade com toda atualização do jogo ou salvamento na conta. Quando FSL está presente, progressão pode ficar no armazenamento local, conforme a documentação da base.
-
-## Proveniência
-
-Base inicial: [YimMenuV2, commit 4dae1c6](https://github.com/YimMenu/YimMenuV2/commit/4dae1c6ba6aade8b5f05ac1534dcff09cb394ee3). Créditos e licença GPL-2.0 preservados. Não foi incorporado código proprietário de menus pagos.

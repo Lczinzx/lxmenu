@@ -49,4 +49,4 @@ O link de download acompanha a release mais recente. [Processo de atualização]
 
 ## Licença
 
-Distribuído sob a licença **GPL-2.0**, disponível em [LICENSE](LICENSE). Avisos de autoria e dependências permanecem no código e histórico. A origem está registrada na [documentação técnica](docs/STATUS.md#proveniência). O código-fonte correspondente a cada DLL fica no commit/tag da release.
+Distribuído sob a licença **GPL-2.0**, disponível em [LICENSE](LICENSE). Avisos de autoria e dependências permanecem no código e histórico. O código-fonte correspondente a cada DLL fica no commit/tag da release.

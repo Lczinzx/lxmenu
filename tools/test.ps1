@@ -10,7 +10,7 @@ if (!$compiler -and (Test-Path 'C:/Program Files/LLVM/bin/clang++.exe')) { $comp
 if (!$compiler) { throw 'clang++ ausente. Use um terminal com MSVC e LLVM configurados.' }
 $names = @('numeric_test','list_test','bool_test','money_plan_test','money_command_test','imgui_ids_test','skills_test','skills_command_test','outfit_test')
 foreach ($name in $names) {
-    $argsForCompiler = @('-std=c++23')
+    $argsForCompiler = @('-std=c++23', '-fms-runtime-lib=dll')
     if ($name -eq 'money_command_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'money_mocks')) }
     if ($name -eq 'skills_command_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'skills_mocks')) }
     $argsForCompiler += @('-I', (Join-Path $testRoot 'outfit_mocks'), '-I', (Join-Path $projectRoot 'src'), '-I', (Join-Path $BuildDir '_deps/json-src/single_include'), '-I', (Join-Path $BuildDir '_deps/imgui-src'), (Join-Path $testRoot "$name.cpp"))

@@ -10,6 +10,6 @@ Repositório: [Lczinzx/lxmenu](https://github.com/Lczinzx/lxmenu).
 
 Pull requests são compiladas e testadas, mas não publicam DLL. Falhas também não publicam.
 
-Atualizações do YimMenuV2 exigem integração e revisão antes do envio. O workflow não incorpora código upstream automaticamente nem verifica estabilidade de sessões.
+Atualizações da base exigem integração e revisão antes do envio. O workflow não incorpora código upstream automaticamente nem verifica estabilidade de sessões.
 
 Publicações manuais devem informar commit de origem, checksum, verificações e limites. Compilar não comprova conexão 100% estável.
