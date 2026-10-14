@@ -8,6 +8,13 @@ namespace YimMenu::Features
 	class CheaterPool : public LoopedCommand
 	{
 		using LoopedCommand::LoopedCommand;
+	public:
+		CheaterPool(std::string name, std::string label, std::string description, bool initialState) :
+		    LoopedCommand(name, label, description)
+		{
+			m_State = initialState;
+		}
+	private:
 
 		int m_OldRegion;
 
@@ -31,7 +38,8 @@ namespace YimMenu::Features
 		}
 	};
 
-	static CheaterPool _CheaterPool{"cheaterpool", "Join YimMenu-only Sessions", "Matchmaking will put you into sessions with other YimMenu users."};
+	// Prefer compatible hosts for new installations; saved user choices still take precedence.
+	static CheaterPool _CheaterPool{"cheaterpool", "Join YimMenu-only Sessions", "Matchmaking will put you into sessions with other YimMenu users.", true};
 }
 
 namespace YimMenu::Hooks

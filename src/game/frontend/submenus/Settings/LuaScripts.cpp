@@ -24,13 +24,13 @@ namespace YimMenu::Submenus
 	{
 		auto label = GetScriptLabel(script->GetPath());
 		if (script->GetLoadState() == LuaScript::LoadState::PAUSED)
-			label += " (Paused)";
+			label += " (Pausado)";
 		ImGui::PushID(script->GetPath().data());
 		if (ImGui::Selectable(label.c_str(), script == selected_script))
 			selected_script = script;
 		ImGui::PopID();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("%s", script->GetLoadState() == LuaScript::LoadState::PAUSED ? "Paused. Select this script to resume it." : script->GetPath().data());
+			ImGui::SetTooltip("%s", script->GetLoadState() == LuaScript::LoadState::PAUSED ? "Pausado. Selecione este script para retom\u00e1-lo." : script->GetPath().data());
 	}
 
 	std::shared_ptr<Category> BuildLuaScriptsMenu()
@@ -42,7 +42,7 @@ namespace YimMenu::Submenus
 		menu->AddItem(std::make_unique<ImGuiItem>([] {
 			ImGui::BeginGroup();
 			const float height = 15 * ImGui::GetTextLineHeightWithSpacing();
-			ImGui::TextUnformatted("Enabled");
+			ImGui::TextUnformatted("Ativados");
 			if (ImGui::BeginListBox("##enabledluascripts", {300.f, height}))
 			{
 				LuaManager::ForAllLoadedScripts([](std::shared_ptr<LuaScript>& script) {
@@ -54,7 +54,7 @@ namespace YimMenu::Submenus
 			ImGui::EndGroup();
 			ImGui::SameLine();
 			ImGui::BeginGroup();
-			ImGui::TextUnformatted("Disabled");
+			ImGui::TextUnformatted("Desativados");
 			if (ImGui::BeginListBox("##disabledluascripts", {300.f, height}))
 			{
 				static std::optional<std::string> loadingScript;
@@ -73,7 +73,7 @@ namespace YimMenu::Submenus
 
 					if (ImGui::IsItemHovered())
 					{
-						ImGui::SetTooltip("Click to enable this script");
+						ImGui::SetTooltip("Clique para ativar este script");
 					}
 				});
 				ImGui::PopStyleColor();
@@ -88,12 +88,12 @@ namespace YimMenu::Submenus
 			}
 			ImGui::EndGroup();
 
-			if (ImGui::Button("Open Lua Scripts Folder"))
+			if (ImGui::Button("Abrir pasta de scripts Lua"))
 			{
 				auto folder = std::filesystem::canonical(FileMgr::GetProjectFolder("./scripts").Path());
 				auto result = ShellExecuteW(nullptr, L"open", folder.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 				if (reinterpret_cast<std::intptr_t>(result) <= 32)
-					Notifications::Show("Lua Scripts", "Unable to open the scripts folder", NotificationType::Error);
+					Notifications::Show("Scripts Lua", "N\u00e3o foi poss\u00edvel abrir a pasta de scripts", NotificationType::Error);
 			}
 
 			ImGui::BeginGroup();
@@ -108,7 +108,7 @@ namespace YimMenu::Submenus
 				bool paused = selectedScript->GetLoadState() == LuaScript::LoadState::PAUSED;
 				bool running = selectedScript->IsRunning();
 				ImGui::BeginDisabled(!paused && !running);
-				if (ImGui::Button(paused ? "Resume" : "Pause"))
+				if (ImGui::Button(paused ? "Retomar" : "Pausar"))
 				{
 					FiberPool::Push([script = selectedScript, paused] {
 						if (paused)
@@ -120,14 +120,14 @@ namespace YimMenu::Submenus
 				ImGui::EndDisabled();
 				ImGui::SameLine();
 				ImGui::BeginDisabled(!running);
-				if (ImGui::Button("Reload"))
+				if (ImGui::Button("Recarregar"))
 				{
 					FiberPool::Push([script = selectedScript] {
 						script->Reload();
 					});
 				}
 				ImGui::SameLine();
-				if (ImGui::Button("Disable"))
+				if (ImGui::Button("Desativar"))
 				{
 					LuaManager::DisableScript(std::string(selectedScript->GetPath()));
 				}

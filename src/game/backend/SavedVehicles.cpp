@@ -141,7 +141,7 @@ namespace YimMenu
 			file_stream.close();
 		}
 		else
-			Notifications::Show("Persist Car", "Tried to save a vehicle which does not exist", NotificationType::Warning);
+			Notifications::Show("Salvar ve\u00edculo", "Tentativa de salvar um ve\u00edculo inexistente", NotificationType::Warning);
 	}
 
 	void SavedVehicles::Load(std::string folderName, std::string fileName, bool spawnInside)
@@ -152,7 +152,7 @@ namespace YimMenu
 
 			if (!std::filesystem::exists(file))
 			{
-				Notifications::Show("Persist Car", "File does not exist.", NotificationType::Error);
+				Notifications::Show("Salvar ve\u00edculo", "O arquivo n\u00e3o existe.", NotificationType::Error);
 				return;
 			}
 
@@ -168,10 +168,10 @@ namespace YimMenu
 				{
 					if (spawnInside)
 						Self::GetPed().SetInVehicle(veh.GetHandle());
-					Notifications::Show("Persist Car", std::format("Spawned {}", fileName), NotificationType::Success);
+					Notifications::Show("Salvar ve\u00edculo", std::format("{} criado", fileName), NotificationType::Success);
 				}
 				else
-					Notifications::Show("Persist Car", std::format("Unable to spawn {}", fileName), NotificationType::Error);
+					Notifications::Show("Salvar ve\u00edculo", std::format("N\u00e3o foi poss\u00edvel criar {}", fileName), NotificationType::Error);
 			}
 			catch (std::exception& e)
 			{
@@ -181,7 +181,7 @@ namespace YimMenu
 			file_stream.close();
 		}
 		else
-			Notifications::Show("Persist Car", "Select a file first", NotificationType::Warning);
+			Notifications::Show("Salvar ve\u00edculo", "Selecione um arquivo primeiro", NotificationType::Warning);
 	}
 
 	Vehicle SavedVehicles::SpawnFromJson(nlohmann::json vehicle_json)

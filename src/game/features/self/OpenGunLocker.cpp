@@ -68,13 +68,13 @@ namespace YimMenu::Features
 		{
 			if (!*Pointers.IsSessionStarted)
 			{
-				Notifications::Show("Open Gun Locker", "Please join GTA Online.", NotificationType::Error);
+				Notifications::Show("Abrir arm\u00e1rio de armas", "Entre no GTA Online.", NotificationType::Error);
 				return;
 			}
 
 			if (GlobalPlayerBD::Get()->Entries[Self::GetPlayer().GetId()].SimpleInteriorData.Index != eSimpleInteriorIndex::SIMPLE_INTERIOR_INVALID)
 			{
-				Notifications::Show("Open Gun Locker", "Cannot open gun locker while in an interior.", NotificationType::Error);
+				Notifications::Show("Abrir arm\u00e1rio de armas", "N\u00e3o \u00e9 poss\u00edvel abrir o arm\u00e1rio de armas dentro de um interior.", NotificationType::Error);
 				return;
 			}
 

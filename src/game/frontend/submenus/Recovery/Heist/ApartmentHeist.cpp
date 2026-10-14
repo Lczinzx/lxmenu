@@ -4,11 +4,11 @@ namespace YimMenu::Submenus
 {
 	std::shared_ptr<TabItem> RenderApartmentHeistMenu()
 	{
-		auto tab = std::make_shared<TabItem>("Apartment Heist");
+		auto tab = std::make_shared<TabItem>("Golpe do apartamento");
 
-		auto cuts = std::make_shared<Group>("Heist Cuts", 2);
-		auto setups = std::make_shared<Group>("Heist Setups");
-		auto misc = std::make_shared<Group>("Misc", 1);
+		auto cuts = std::make_shared<Group>("Divis\u00e3o do saque", 2);
+		auto setups = std::make_shared<Group>("Preparativos dos golpes");
+		auto misc = std::make_shared<Group>("Outros", 1);
 
 		cuts->AddItem(std::make_shared<IntCommandItem>("apartmentheistcut1"_J));
 		cuts->AddItem(std::make_shared<IntCommandItem>("apartmentheistcut3"_J));

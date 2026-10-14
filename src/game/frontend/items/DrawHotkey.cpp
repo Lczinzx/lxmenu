@@ -22,9 +22,9 @@ namespace YimMenu
 		if (link->m_Chain.empty())
 		{
 			if (active)
-				ImGui::Text("Press any button...");
+				ImGui::Text("Pressione qualquer bot\u00e3o...");
 			else
-				ImGui::Text("No hotkey assigned");
+				ImGui::Text("Nenhum atalho atribu\u00eddo");
 		}
 		else
 		{
@@ -52,7 +52,7 @@ namespace YimMenu
 			ImGui::PopItemWidth();
 
 			ImGui::SameLine();
-			if (ImGui::Button("Clear"))
+			if (ImGui::Button("Limpar"))
 			{
 				link->m_Chain.clear();
 				g_HotkeySystem.MarkStateDirty();

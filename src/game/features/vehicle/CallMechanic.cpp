@@ -18,7 +18,7 @@ namespace YimMenu::Features
 		{
 			if (!*Pointers.IsSessionStarted || Scripts::IsScriptActive("AM_CONTACT_REQUESTS"_J))
 			{
-				Notifications::Show("Mechanic", "Not safe to call the mechanic at the moment.", NotificationType::Error);
+				Notifications::Show("Mec\u00e2nico", "N\u00e3o \u00e9 seguro chamar o mec\u00e2nico agora.", NotificationType::Error);
 				return;
 			}
 
@@ -41,7 +41,7 @@ namespace YimMenu::Features
 				}
 				else
 				{
-					Notifications::Show("Mechanic", "Failed to call the mechanic.", NotificationType::Error);
+					Notifications::Show("Mec\u00e2nico", "N\u00e3o foi poss\u00edvel chamar o mec\u00e2nico.", NotificationType::Error);
 				}
 			}
 		}

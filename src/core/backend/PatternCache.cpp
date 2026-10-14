@@ -27,14 +27,12 @@ namespace YimMenu
 		if (file.Exists())
 		{
 			std::ifstream stream(file.Path(), std::ios_base::binary);
-			while (!stream.eof())
+			std::uint64_t hash{};
+			int offset{};
+			// Only accept complete records; failed opens and truncated files must stop reading.
+			while (stream.read(reinterpret_cast<char*>(&hash), sizeof(hash))
+			    && stream.read(reinterpret_cast<char*>(&offset), sizeof(offset)))
 			{
-				std::uint64_t hash;
-				int offset;
-
-				stream.read(reinterpret_cast<char*>(&hash), sizeof(hash));
-				stream.read(reinterpret_cast<char*>(&offset), sizeof(offset));
-
 				m_Data.emplace(hash, offset);
 			}
 		}

@@ -86,6 +86,25 @@ namespace YimMenu
 		// Modal/background dimming
 		style.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.10f, 0.10f, 0.10f, 0.35f);
 
+		// lxmenu: opaque charcoal surfaces and a consistent crimson accent.
+		const ImVec4 red(0.88f, 0.12f, 0.20f, 1.0f);
+		const ImVec4 hover(0.42f, 0.08f, 0.12f, 1.0f);
+		const ImVec4 surface(0.09f, 0.09f, 0.11f, 1.0f);
+		style.Colors[ImGuiCol_WindowBg] = ImVec4(0.035f, 0.035f, 0.045f, 1.0f);
+		style.Colors[ImGuiCol_ChildBg] = ImVec4(0.055f, 0.055f, 0.065f, 1.0f);
+		style.Colors[ImGuiCol_PopupBg] = surface;
+		style.Colors[ImGuiCol_Border] = ImVec4(0.20f, 0.17f, 0.18f, 1.0f);
+		style.Colors[ImGuiCol_TextDisabled] = ImVec4(0.62f, 0.62f, 0.66f, 1.0f);
+		for (const auto color : {ImGuiCol_Button, ImGuiCol_FrameBg, ImGuiCol_Tab, ImGuiCol_Header, ImGuiCol_TabUnfocused})
+			style.Colors[color] = surface;
+		for (const auto color : {ImGuiCol_ButtonHovered, ImGuiCol_FrameBgHovered, ImGuiCol_TabHovered, ImGuiCol_HeaderHovered, ImGuiCol_SeparatorHovered, ImGuiCol_ResizeGripHovered})
+			style.Colors[color] = hover;
+		for (const auto color : {ImGuiCol_ButtonActive, ImGuiCol_FrameBgActive, ImGuiCol_TabActive, ImGuiCol_HeaderActive, ImGuiCol_TabUnfocusedActive, ImGuiCol_CheckMark, ImGuiCol_SliderGrab, ImGuiCol_SliderGrabActive, ImGuiCol_SeparatorActive, ImGuiCol_ResizeGripActive, ImGuiCol_PlotHistogram, ImGuiCol_PlotHistogramHovered, ImGuiCol_NavHighlight, ImGuiCol_DragDropTarget})
+			style.Colors[color] = red;
+		style.WindowPadding = ImVec2(18, 16);
+		style.FramePadding = ImVec2(12, 8);
+		style.ItemSpacing = ImVec2(10, 10);
+		style.WindowBorderSize = style.ChildBorderSize = 1.0f;
 		// Rounding
 		style.GrabRounding = style.FrameRounding = style.ChildRounding = style.WindowRounding = 8.0f;
 	}

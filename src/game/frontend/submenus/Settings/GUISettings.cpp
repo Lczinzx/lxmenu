@@ -16,7 +16,7 @@ namespace YimMenu
 		char* path = nullptr;
 		size_t len = 0;
 		_dupenv_s(&path, &len, "APPDATA");
-		std::string full = std::string(path ? path : "") + "\\YimMenuV2\\themes.json";
+		std::string full = std::string(path ? path : "") + "\\lxmenu\\themes.json";
 		free(path);
 		return full;
 	}();
@@ -41,7 +41,7 @@ namespace YimMenu
 		std::regex uscore_re("_");
 		spaced = std::regex_replace(spaced, uscore_re, " ");
 
-		return spaced;
+		return Localization::Translate(spaced);
 	}
 
 	void SyncColorCommandsToStyle()
@@ -148,7 +148,7 @@ namespace YimMenu
 			g_ColorCommands.emplace_back(std::make_unique<ColorCommand>(
 			    "ColorCommand." + std::string(ImGui::GetStyleColorName(i)),
 			    ImGui::GetStyleColorName(i),
-			    "Edit color for " + std::string(ImGui::GetStyleColorName(i)),
+			    "Editar cor de " + std::string(ImGui::GetStyleColorName(i)),
 			    style.Colors[i]));
 
 		if (!g_RoundingInit)
@@ -177,9 +177,9 @@ namespace YimMenu
 
 		// Use global float commands map
 		if (!g_FloatCommands.count(nameX))
-			g_FloatCommands[nameX] = std::make_unique<FloatCommand>(nameX.c_str(), nameX.c_str(), "Adjust " + nameX, min, max, x);
+			g_FloatCommands[nameX] = std::make_unique<FloatCommand>(nameX.c_str(), nameX.c_str(), "Ajustar " + nameX, min, max, x);
 		if (!g_FloatCommands.count(nameY))
-			g_FloatCommands[nameY] = std::make_unique<FloatCommand>(nameY.c_str(), nameY.c_str(), "Adjust " + nameY, min, max, y);
+			g_FloatCommands[nameY] = std::make_unique<FloatCommand>(nameY.c_str(), nameY.c_str(), "Ajustar " + nameY, min, max, y);
 
 		float newX = g_FloatCommands[nameX]->GetState();
 		float newY = g_FloatCommands[nameY]->GetState();
@@ -203,7 +203,7 @@ namespace YimMenu
 		std::string name(label);
 
 		if (!g_FloatCommands.count(name))
-			g_FloatCommands[name] = std::make_unique<FloatCommand>(name.c_str(), name.c_str(), "Adjust " + name, min, max, v);
+			g_FloatCommands[name] = std::make_unique<FloatCommand>(name.c_str(), name.c_str(), "Ajustar " + name, min, max, v);
 
 		float newVal = g_FloatCommands[name]->GetState();
 		if (ImGui::SliderFloat(PrettyPrintLabel(name).c_str(), &newVal, min, max, "%.1f"))
@@ -217,7 +217,7 @@ namespace YimMenu
 	static void DrawColorsTab()
 	{
 		bool changed = false;
-		ImGui::Text("Modify Colors:");
+		ImGui::Text("Alterar cores:");
 		ImGui::Separator();
 		for (int i = 0; i < ImGuiCol_COUNT; ++i)
 		{
@@ -240,7 +240,7 @@ namespace YimMenu
 	static void DrawRoundingTab()
 	{
 		bool changed = false;
-		ImGui::Text("Adjust Rounding:");
+		ImGui::Text("Ajustar cantos:");
 		ImGui::Separator();
 		for (auto& [k, v] : g_RoundingValues)
 			if (ImGui::SliderFloat(PrettyPrintLabel(k).c_str(), &v, 0.0f, 20.0f, "%.1f"))
@@ -256,7 +256,7 @@ namespace YimMenu
 	static void DrawLayoutTab()
 	{
 		auto& s = ImGui::GetStyle();
-		ImGui::Text("Layout & Alignment:");
+		ImGui::Text("Layout e alinhamento:");
 		ImGui::Separator();
 		DrawStyleVec2("WindowPadding", s.WindowPadding.x, s.WindowPadding.y, 0.f, 32.f);
 		DrawStyleVec2("ItemSpacing", s.ItemSpacing.x, s.ItemSpacing.y, 0.f, 32.f);
@@ -275,7 +275,7 @@ namespace YimMenu
 	static void DrawBorderTab()
 	{
 		auto& s = ImGui::GetStyle();
-		ImGui::Text("Border Sizes:");
+		ImGui::Text("Espessura das bordas:");
 		ImGui::Separator();
 		DrawStyleFloat("WindowBorderSize", s.WindowBorderSize, 0.f, 8.f);
 		DrawStyleFloat("FrameBorderSize", s.FrameBorderSize, 0.f, 8.f);
@@ -286,7 +286,7 @@ namespace YimMenu
 	static void DrawGlobalTab()
 	{
 		auto& s = ImGui::GetStyle();
-		ImGui::Text("Global Settings:");
+		ImGui::Text("Configura\u00e7\u00f5es gerais:");
 		ImGui::Separator();
 		DrawStyleFloat("GlobalAlpha", s.Alpha, 0.1f, 1.f);
 		DrawStyleFloat("DisabledAlpha", s.DisabledAlpha, 0.f, 1.f);
@@ -298,11 +298,11 @@ namespace YimMenu
 	{
 		ImGuiIO& io = ImGui::GetIO();
 		static float scale = io.FontGlobalScale;
-		ImGui::Text("Font Configuration:");
+		ImGui::Text("Configura\u00e7\u00e3o de fontes:");
 		ImGui::Separator();
-		ImGui::Text("Current Scale: %.2f", io.FontGlobalScale);
-		ImGui::SliderFloat("Font Scale", &scale, 0.5f, 2.0f, "%.2f");
-		if (ImGui::Button("Apply Font Scale"))
+		ImGui::Text("Escala atual: %.2f", io.FontGlobalScale);
+		ImGui::SliderFloat("Escala da fonte", &scale, 0.5f, 2.0f, "%.2f");
+		if (ImGui::Button("Aplicar escala da fonte"))
 			io.FontGlobalScale = scale;
 	}
 
@@ -311,16 +311,16 @@ namespace YimMenu
 		InitializeColorCommands();
 		auto imGuiCustomStyle = std::make_shared<Category>("Customize");
 		imGuiCustomStyle->AddItem(std::make_unique<ImGuiItem>([] {
-			ImGui::Text("ImGui Style Editor");
+			ImGui::Text("Editor de estilo");
 			ImGui::Separator();
 			if (ImGui::BeginTabBar("StyleTabs"))
 			{
-				if (ImGui::BeginTabItem("Colors"))
+				if (ImGui::BeginTabItem("Cores"))
 				{
 					DrawColorsTab();
 					ImGui::EndTabItem();
 				}
-				if (ImGui::BeginTabItem("Rounding"))
+				if (ImGui::BeginTabItem("Cantos"))
 				{
 					DrawRoundingTab();
 					ImGui::EndTabItem();
@@ -330,17 +330,17 @@ namespace YimMenu
 					DrawLayoutTab();
 					ImGui::EndTabItem();
 				}
-				if (ImGui::BeginTabItem("Border"))
+				if (ImGui::BeginTabItem("Bordas"))
 				{
 					DrawBorderTab();
 					ImGui::EndTabItem();
 				}
-				if (ImGui::BeginTabItem("Global"))
+				if (ImGui::BeginTabItem("Geral"))
 				{
 					DrawGlobalTab();
 					ImGui::EndTabItem();
 				}
-				if (ImGui::BeginTabItem("Fonts"))
+				if (ImGui::BeginTabItem("Fontes"))
 				{
 					DrawFontTab();
 					ImGui::EndTabItem();

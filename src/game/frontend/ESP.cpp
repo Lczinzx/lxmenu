@@ -33,37 +33,37 @@ namespace
 namespace YimMenu::Features
 {
 	// Players
-	BoolCommand _ESPDrawPlayers("espdrawplayers", "Draw Players", "Should the ESP draw players?");
-	BoolCommand _ESPDrawDeadPlayers("espdrawdeadplayers", "Draw Dead Players", "Should the ESP draw dead players?");
+	BoolCommand _ESPDrawPlayers("espdrawplayers", "Exibir jogadores", "Exibir jogadores na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPDrawDeadPlayers("espdrawdeadplayers", "Exibir jogadores mortos", "Exibir jogadores mortos na sobreposi\u00e7\u00e3o ESP?");
 
-	BoolCommand _ESPName("espnameplayers", "Show Player Name", "Should the ESP draw player names?");
-	BoolCommand _ESPDistance("espdistanceplayers", "Show Player Distance", "Should the ESP draw player distance?");
-	BoolCommand _ESPSkeleton("espskeletonplayers", "Show Player Skeleton", "Should the ESP draw player skeletons?");
+	BoolCommand _ESPName("espnameplayers", "Exibir nome do jogador", "Exibir nomes dos jogadores na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPDistance("espdistanceplayers", "Exibir dist\u00e2ncia do jogador", "Exibir dist\u00e2ncias dos jogadores na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPSkeleton("espskeletonplayers", "Exibir esqueleto do jogador", "Exibir esqueletos dos jogadores na sobreposi\u00e7\u00e3o ESP?");
 
-	ColorCommand _NameColorPlayers("namecolorplayers", "Player Name Color", "Changes the color of the name ESP for players", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
-	ColorCommand _DistanceColorPlayers("distancecolorplayers", "Player Distance Color", "Changes the color of the distance ESP for players", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
-	ColorCommand _SkeletonColorPlayers("skeletoncolorplayers", "Player Skeleton Color", "Changes the color of the skeleton ESP for players", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
+	ColorCommand _NameColorPlayers("namecolorplayers", "Cor do nome do jogador", "Altera a cor dos nomes dos jogadores na sobreposi\u00e7\u00e3o ESP", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
+	ColorCommand _DistanceColorPlayers("distancecolorplayers", "Cor da dist\u00e2ncia do jogador", "Altera a cor das dist\u00e2ncias dos jogadores na sobreposi\u00e7\u00e3o ESP", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
+	ColorCommand _SkeletonColorPlayers("skeletoncolorplayers", "Cor do esqueleto do jogador", "Altera a cor dos esqueletos dos jogadores na sobreposi\u00e7\u00e3o ESP", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
 
 	// Peds
-	BoolCommand _ESPDrawPeds("espdrawpeds", "Draw Peds", "Should the ESP draw peds?");
-	BoolCommand _ESPDrawDeadPeds("espdrawdeadpeds", "Draw Dead Peds", "Should the ESP draw dead peds?");
+	BoolCommand _ESPDrawPeds("espdrawpeds", "Exibir personagens", "Exibir personagens na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPDrawDeadPeds("espdrawdeadpeds", "Exibir personagens mortos", "Exibir personagens mortos na sobreposi\u00e7\u00e3o ESP?");
 
-	BoolCommand _ESPModelPeds("espmodelspeds", "Show Ped Model", "Should the ESP draw ped models?");
-	BoolCommand _ESPNetworkInfoPeds("espnetinfopeds", "Show Ped Network Info", "Should the ESP draw network info?");
-	BoolCommand _ESPScriptInfoPeds("espscriptinfopeds", "Show Ped Script Info", "Should the ESP draw script info?");
-	BoolCommand _ESPDistancePeds("espdistancepeds", "Show Ped Distance", "Should the ESP draw distance?");
-	BoolCommand _ESPSkeletonPeds("espskeletonpeds", "Show Ped Skeleton", "Should the ESP draw the skeleton?");
+	BoolCommand _ESPModelPeds("espmodelspeds", "Exibir modelo do personagem", "Exibir modelos dos personagens na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPNetworkInfoPeds("espnetinfopeds", "Exibir dados de rede do personagem", "Exibir dados de rede na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPScriptInfoPeds("espscriptinfopeds", "Exibir dados do script do personagem", "Exibir dados dos scripts na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPDistancePeds("espdistancepeds", "Exibir dist\u00e2ncia do personagem", "Exibir dist\u00e2ncias na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPSkeletonPeds("espskeletonpeds", "Exibir esqueleto do personagem", "Exibir esqueletos na sobreposi\u00e7\u00e3o ESP?");
 
-	ColorCommand _HashColorPeds("hashcolorpeds", "Ped Hash Color", "Changes the color of the hash ESP for peds", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
-	ColorCommand _SkeletonColorPeds("skeletoncolorpeds", "Ped Skeleton Color", "Changes the color of the skeleton ESP for peds", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
+	ColorCommand _HashColorPeds("hashcolorpeds", "Cor do identificador do personagem", "Altera a cor dos identificadores dos personagens na sobreposi\u00e7\u00e3o ESP", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
+	ColorCommand _SkeletonColorPeds("skeletoncolorpeds", "Cor do esqueleto do personagem", "Altera a cor dos esqueletos dos personagens na sobreposi\u00e7\u00e3o ESP", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
 
 	// Objects
-	BoolCommand _ESPDrawObjects("espdrawobjects", "Draw Special Objects", "Should the ESP draw special objects?");
-	BoolCommand _ESPNetworkInfoObjects("espnetinfoobjects", "Show Object Network Info", "Should the ESP draw network info?");
-	BoolCommand _ESPScriptInfoObjects("espscriptinfoobjects", "Show Object Script Info", "Should the ESP draw script info?");
-	BoolCommand _ESPDistanceObjects("espdistanceobjects", "Show Object Distance", "Should the ESP draw distance?");
+	BoolCommand _ESPDrawObjects("espdrawobjects", "Exibir objetos especiais", "Exibir objetos especiais na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPNetworkInfoObjects("espnetinfoobjects", "Exibir dados de rede do objeto", "Exibir dados de rede na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPScriptInfoObjects("espscriptinfoobjects", "Exibir dados do script do objeto", "Exibir dados dos scripts na sobreposi\u00e7\u00e3o ESP?");
+	BoolCommand _ESPDistanceObjects("espdistanceobjects", "Exibir dist\u00e2ncia do objeto", "Exibir dist\u00e2ncias na sobreposi\u00e7\u00e3o ESP?");
 
-	ColorCommand _HashColorObjects("hashcolorobjects", "Object Hash Color", "Changes the color of the hash ESP for objects", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
+	ColorCommand _HashColorObjects("hashcolorobjects", "Cor do identificador do objeto", "Altera a cor dos identificadores dos objetos na sobreposi\u00e7\u00e3o ESP", ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
 }
 
 namespace YimMenu
@@ -301,16 +301,16 @@ namespace YimMenu
 		if (is_camera)
 		{
 			color = Red;
-			info += " (Camera)";
+			info += " (C\u00e2mera)";
 		}
 		else if (is_signal_jammer)
 		{
 			color = Red;
-			info += " (Jammer)";
+			info += " (Bloqueador)";
 		}
 		else if (is_mission_object)
 		{
-			info += " (Mission)";
+			info += " (Miss\u00e3o)";
 		}
 
 		if (auto screenPos = worldToScreen(coords))

@@ -17,7 +17,7 @@ namespace YimMenu::Submenus
 	{
 		ImGui::BeginGroup();
 		static std::string newLocationName{};
-		static std::string category = "Default";
+		static std::string category = "Padr\u00e3o";
 		static SavedLocation locationToDelete;
 
 		if (!std::string(locationToDelete.name).empty())
@@ -25,18 +25,18 @@ namespace YimMenu::Submenus
 
 		if (ImGui::BeginPopupModal("##deletelocation", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove))
 		{
-			ImGui::Text("Are you sure you want to delete %s?", locationToDelete.name.data());
+			ImGui::Text("Tem certeza de que deseja excluir %s?", locationToDelete.name.data());
 
 			ImGui::Spacing();
 
-			if (ImGui::Button("Yes"))
+			if (ImGui::Button("Sim"))
 			{
 				SavedLocations::DeleteSavedLocation(category, locationToDelete.name);
 				locationToDelete.name = "";
 				ImGui::CloseCurrentPopup();
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("No"))
+			if (ImGui::Button("N\u00e3o"))
 			{
 				locationToDelete.name = "";
 				ImGui::CloseCurrentPopup();
@@ -46,22 +46,22 @@ namespace YimMenu::Submenus
 		}
 
 		ImGui::PushItemWidth(300);
-		InputTextWithHint("Category", "Category", &category).Draw();
+		InputTextWithHint("Categoria", "Categoria", &category).Draw();
 
 		ImGui::PushItemWidth(200);
-		InputTextWithHint("Location Name", "New location", &newLocationName).Draw();
+		InputTextWithHint("Nome do local", "Novo local", &newLocationName).Draw();
 		ImGui::PopItemWidth();
 
-		if (ImGui::Button("Save Current Location")) // Button widget still crashes
+		if (ImGui::Button("Salvar local atual")) // Button widget still crashes
 		{
 			FiberPool::Push([=] {
 				if (newLocationName.empty())
 				{
-					Notifications::Show("Custom Teleport", "Please enter a valid name", NotificationType::Warning);
+					Notifications::Show("Teletransporte personalizado", "Informe um nome v\u00e1lido", NotificationType::Warning);
 				}
 				else if (SavedLocations::GetSavedLocationByName(newLocationName))
 				{
-					Notifications::Show("Custom Teleport", std::format("Location with name {} already exists", newLocationName));
+					Notifications::Show("Teletransporte personalizado", std::format("J\u00e1 existe um local chamado {}", newLocationName));
 				}
 				else
 				{
@@ -86,15 +86,15 @@ namespace YimMenu::Submenus
 
 		ImGui::Separator();
 
-		ImGui::Text("Double click to teleport\nShift click to delete");
+		ImGui::Text("Clique duas vezes para teletransportar\nShift + clique para excluir");
 
 		ImGui::Spacing();
 
 		static std::string filter{};
-		InputTextWithHint("##filter", "Search", &filter).Draw();
+		InputTextWithHint("##filter", "Buscar", &filter).Draw();
 
 		ImGui::BeginGroup();
-		ImGui::Text("Categories");
+		ImGui::Text("Categorias");
 		if (ImGui::BeginListBox("##categories", {200, -1}))
 		{
 			for (auto& l : SavedLocations::GetAllSavedLocations() | std::ranges::views::keys)
@@ -114,7 +114,7 @@ namespace YimMenu::Submenus
 		ImGui::EndGroup();
 		ImGui::SameLine();
 		ImGui::BeginGroup();
-		ImGui::Text("Locations");
+		ImGui::Text("Locais");
 		if (ImGui::BeginListBox("##saved_locs", {200, -1})) // Need automatic dimensions instead of hard coded
 		{
 			if (SavedLocations::GetAllSavedLocations().find(category) != SavedLocations::GetAllSavedLocations().end())
@@ -151,7 +151,7 @@ namespace YimMenu::Submenus
 						ImGui::BeginTooltip();
 						if (l.name.length() > 27)
 							ImGui::Text("%s", l.name.data());
-						ImGui::Text("Distance: %f", GetDistanceFromLocation(l));
+						ImGui::Text("Dist\u00e2ncia: %f", GetDistanceFromLocation(l));
 						ImGui::EndTooltip();
 					}
 				}
@@ -194,7 +194,7 @@ namespace YimMenu::Submenus
 	    Submenu::Submenu("Teleport", ICON_FA_TELEPORT)
 	{
 		auto main = std::make_shared<Category>("Main");
-		auto miscGroup = std::make_shared<Group>("Misc");
+		auto miscGroup = std::make_shared<Group>("Outros");
 
 		miscGroup->AddItem(std::make_shared<ConditionalItem>("autotptowaypoint"_J, std::make_shared<CommandItem>("tptowaypoint"_J), true));
 		miscGroup->AddItem(std::make_shared<BoolCommandItem>("autotptowaypoint"_J));

@@ -1,4 +1,5 @@
 #include "Outfit.hpp"
+#include "OutfitValidation.hpp"
 #include "game/backend/Self.hpp"
 #include "game/gta/Natives.hpp"
 #include "core/frontend/Notifications.hpp"
@@ -11,58 +12,76 @@ namespace YimMenu
 	{
 		void OutfitEditor::CheckBoundsDrawable(ComponentData& item, const int lower)
 		{
-			if (item.drawable_id > item.drawable_id_max)
-				item.drawable_id = item.drawable_id_max;
-			if (item.drawable_id < lower)
-				item.drawable_id = lower;
+			item.drawable_id = std::clamp(item.drawable_id, lower, std::max(lower, item.drawable_id_max));
 		}
 
 		void OutfitEditor::CheckBoundsTexture(ComponentData& item, const int lower)
 		{
-			if (item.texture_id > item.texture_id_max)
-				item.texture_id = item.texture_id_max;
-			if (item.texture_id < lower)
-				item.texture_id = lower;
+			item.texture_id = std::clamp(item.texture_id, lower, std::max(lower, item.texture_id_max));
 		}
 
-		void OutfitEditor::SetSelfOutfit(OutfitComponents components, OutfitProps props, bool applyHair)
+		bool OutfitEditor::SetSelfOutfit(OutfitComponents components, OutfitProps props, bool applyHair)
 		{
+			auto ped = Self::GetPed();
+			if (!ped) return false;
+			const auto handle = ped.GetHandle();
+			// Validate every change before applying any part of the outfit.
+			for (const auto& [id, item] : components.items)
+			{
+				if (!applyHair && id == 2) continue;
+				if (id < 0 || id > 11 || item.drawable_id < 0 || item.texture_id < 0
+				    || item.drawable_id >= PED::GET_NUMBER_OF_PED_DRAWABLE_VARIATIONS(handle, id)
+				    || item.texture_id >= PED::GET_NUMBER_OF_PED_TEXTURE_VARIATIONS(handle, id, item.drawable_id)
+				    || item.palette_var < -1 || item.palette_var > 3) return false;
+			}
+			for (const auto& [id, item] : props.items)
+			{
+				if (!(id == 0 || id == 1 || id == 2 || id == 6 || id == 7) || item.drawable_id < -1) return false;
+				if (item.drawable_id == -1) continue;
+				if (item.texture_id < 0 || item.drawable_id >= PED::GET_NUMBER_OF_PED_PROP_DRAWABLE_VARIATIONS(handle, id)
+				    || item.texture_id >= PED::GET_NUMBER_OF_PED_PROP_TEXTURE_VARIATIONS(handle, id, item.drawable_id)) return false;
+			}
 			for (auto t : components.items)
 			{
 				auto item = t.second;
 
 				auto palette_var = item.palette_var;
 				if (item.palette_var == -1)
-					palette_var = PED::GET_PED_PALETTE_VARIATION(Self::GetPed().GetHandle(), t.first);
+					palette_var = PED::GET_PED_PALETTE_VARIATION(handle, t.first);
 
 				if (!applyHair && t.first == 2)
 					continue;
 
-				PED::SET_PED_COMPONENT_VARIATION(Self::GetPed().GetHandle(), t.first, item.drawable_id, item.texture_id, palette_var);
+				PED::SET_PED_COMPONENT_VARIATION(handle, t.first, item.drawable_id, item.texture_id, palette_var);
 			}
-
-			PED::CLEAR_ALL_PED_PROPS(Self::GetPed().GetHandle(), 0);
 
 			for (auto& t : props.items)
 			{
 				auto item = t.second;
-				PED::SET_PED_PROP_INDEX(Self::GetPed().GetHandle(), t.first, item.drawable_id, item.texture_id, TRUE, 0);
+				if (item.drawable_id == -1) PED::CLEAR_PED_PROP(handle, t.first, 1);
+				else PED::SET_PED_PROP_INDEX(handle, t.first, item.drawable_id, item.texture_id, TRUE, 0);
 			}
+			return true;
 		}
 
 		Folder OutfitEditor::CheckFolder(std::string folderName)
 		{
-			return FileMgr::GetProjectFolder("./saved_outfits/" + folderName);
+			if (!ValidOutfitName(folderName, true)) throw std::invalid_argument("Nome de pasta de traje invalido");
+			return FileMgr::GetProjectFolder(std::filesystem::u8path("./saved_outfits/" + folderName));
 		}
 
-		void OutfitEditor::ApplyOutfitFromJson(std::string folderName, std::string fileName, bool applyHair)
+		bool OutfitEditor::ApplyOutfitFromJson(std::string folderName, std::string fileName, bool applyHair)
 		{
-			const auto file = CheckFolder(folderName).GetFile(fileName).Path();
+			try
+			{
+			if (!Self::GetPed() || !ValidOutfitName(fileName) || !ValidOutfitName(folderName, true))
+				throw std::invalid_argument("Selecione um arquivo de traje valido e um personagem disponivel");
+			const auto file = CheckFolder(folderName).GetFile(std::filesystem::u8path(fileName)).Path();
 
 			if (!std::filesystem::exists(file))
 			{
-				Notifications::Show("Outfit", "File does not exist.", NotificationType::Error);
-				return;
+				Notifications::Show("Traje", "O arquivo n\u00e3o existe.", NotificationType::Error);
+				return false;
 			}
 
 			std::ifstream file_stream(file);
@@ -75,42 +94,40 @@ namespace YimMenu
 			catch (std::exception& e)
 			{
 				LOG(WARNING) << e.what();
+				Notifications::Show("Traje", "O arquivo de traje contém JSON inválido.", NotificationType::Error);
+				return false;
 			}
 			file_stream.close();
 
 			OutfitComponents components;
 			OutfitProps props;
 
-			if (j["model"] != Self::GetPed().GetModel())
+			std::uint32_t model{};
+			if (!DecodeOutfit(j, model, components, props))
+				throw std::invalid_argument("Estrutura de traje invalida");
+			if (model != Self::GetPed().GetModel())
 			{
-				Notifications::Show("Oufit", "Ped models different.", NotificationType::Error);
-				return;
+				Notifications::Show("Traje", "Os modelos dos personagens s\u00e3o diferentes.", NotificationType::Error);
+				return false;
 			}
-
-			for (auto& item : j["components"].items())
+			if (!SetSelfOutfit(components, props, applyHair))
+				throw std::invalid_argument("O traje possui pecas ou texturas indisponiveis para este personagem");
+			return true;
+			}
+			catch (const std::exception& e)
 			{
-				std::stringstream ss(item.key());
-				int id = 0;
-				ss >> id;
-				components.items[id].drawable_id = item.value()["drawable_id"];
-				components.items[id].texture_id = item.value()["texture_id"];
-				if (auto palette_var = item.value()["palette_var"]; !palette_var.is_null())
-					components.items[id].palette_var = palette_var;
+				LOG(WARNING) << "Traje: " << e.what();
+				Notifications::Show("Traje", "Não foi possível aplicar o traje. Confira o arquivo, o modelo e os valores das peças.", NotificationType::Error);
+				return false;
 			}
-			for (auto& item : j["props"].items())
-			{
-				std::stringstream ss(item.key());
-				int id = 0;
-				ss >> id;
-				props.items[id].drawable_id = item.value()["drawable_id"];
-				props.items[id].texture_id = item.value()["texture_id"];
-			}
-
-			SetSelfOutfit(components, props, applyHair);
 		}
 
-		void OutfitEditor::SaveOutfit(std::string fileName, std::string folder)
+		bool OutfitEditor::SaveOutfit(std::string fileName, std::string folder)
 		{
+			try
+			{
+			if (!Self::GetPed() || !ValidOutfitName(fileName) || !ValidOutfitName(folder, true))
+				throw std::invalid_argument("Nome de traje/pasta invalido ou personagem indisponivel");
 			OutfitComponents components;
 			OutfitProps props;
 
@@ -118,8 +135,11 @@ namespace YimMenu
 			nlohmann::json j_components;
 			nlohmann::json j_props;
 
-			ReplaceString(fileName, ".", ""); // filename say "bob.." will throw relative path error from Folder::GetFile
-			fileName += ".json";
+			const auto dot = fileName.find_last_of('.');
+			auto extension = dot == std::string::npos ? std::string{} : fileName.substr(dot);
+			for (auto& c : extension) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+			if (extension != ".json") fileName += ".json";
+			else fileName.replace(dot, std::string::npos, ".json");
 
 			auto model = Self::GetPed().GetModel();
 			auto ped = Self::GetPed().GetHandle();
@@ -145,27 +165,57 @@ namespace YimMenu
 			j["props"] = j_props;
 			j["model"] = model;
 
-			auto path = CheckFolder(folder).GetFile(fileName).Path();
+			auto path = CheckFolder(folder).GetFile(std::filesystem::u8path(fileName)).Path();
 			std::ofstream o(path);
+			if (!o) throw std::runtime_error("Falha ao abrir arquivo de traje para escrita");
 			o << std::setw(4) << j << std::endl;
 			o.close();
+			if (!o) throw std::runtime_error("Falha ao gravar arquivo de traje");
+			return true;
+			}
+			catch (const std::exception& e)
+			{
+				LOG(WARNING) << "Traje: " << e.what();
+				Notifications::Show("Traje", "Não foi possível salvar o traje. Confira o nome e a permissão da pasta.", NotificationType::Error);
+				return false;
+			}
 		}
 
 		void OutfitEditor::RefreshList(std::string folderName, std::vector<std::string>& folders, std::vector<std::string>& files)
 		{
+			try
+			{
 			folders.clear();
 
 			const auto file_path = CheckFolder();
 			for (const auto& directory_entry : std::filesystem::directory_iterator(file_path.Path()))
 				if (directory_entry.is_directory())
-					folders.push_back(directory_entry.path().filename().generic_string());
+				{
+					const auto name = directory_entry.path().filename().u8string();
+					folders.emplace_back(name.begin(), name.end());
+				}
 
 			files.clear();
 
 			const auto file_path2 = CheckFolder(folderName);
 			for (const auto& directory_entry : std::filesystem::directory_iterator(file_path2.Path()))
-				if (directory_entry.path().extension() == ".json")
-					files.push_back(directory_entry.path().filename().generic_string());
+			{
+				auto ext = directory_entry.path().extension().string();
+				for (auto& c : ext) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+				if (directory_entry.is_regular_file() && ext == ".json")
+				{
+					const auto name = directory_entry.path().filename().u8string();
+					files.emplace_back(name.begin(), name.end());
+				}
+			}
+			std::sort(folders.begin(), folders.end()); std::sort(files.begin(), files.end());
+			}
+			catch (const std::exception& e)
+			{
+				folders.clear(); files.clear();
+				LOG(WARNING) << "Lista de trajes: " << e.what();
+				Notifications::Show("Traje", "Não foi possível atualizar a lista de trajes.", NotificationType::Error);
+			}
 		}
 
 	}

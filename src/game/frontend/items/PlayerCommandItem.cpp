@@ -16,16 +16,18 @@ namespace YimMenu
 	{
 		if (!m_Command)
 		{
-			ImGui::Text("Unknown!");
+			ImGui::Text("Desconhecido!");
 			return;
 		}
 
 		if (ImGui::Button(m_LabelOverride.has_value() ? m_LabelOverride.value().data() : m_Command->GetLabel().data()))
 		{
-			FiberPool::Push([this] {
-				if (Players::GetSelected().IsValid())
-					m_Command->Call(Players::GetSelected());
-			});
+            auto selected = Players::GetSelected();
+            if (selected.IsValid())
+                FiberPool::Push([this, rid = selected.GetRID()] {
+                    auto target = Players::GetByRID(rid);
+                    if (target.IsValid()) m_Command->Call(target);
+                });
 		}
 
 		if (ImGui::IsItemHovered())

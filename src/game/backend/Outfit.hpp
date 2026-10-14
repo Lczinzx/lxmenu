@@ -1,6 +1,7 @@
 #pragma once
 #include "core/filemgr/FileMgr.hpp"
 #include <unordered_map>
+#include <map>
 
 namespace YimMenu
 {
@@ -18,40 +19,40 @@ namespace YimMenu
 
 		struct OutfitComponents
 		{
-			std::unordered_map<int, ComponentData> items = {
-			    {1, {"Mask"}},
-			    {2, {"Hair"}},
-			    {3, {"Torso"}},
-			    {4, {"Leg"}},
-			    {5, {"Bag"}},
-			    {6, {"Shoe"}},
-			    {7, {"Accessory"}},
-			    {8, {"Undershirt"}},
-			    {9, {"Kevlar/Armor"}},
-			    {10, {"Decals"}},
-			    {11, {"Tops"}}};
+			std::map<int, ComponentData> items = {
+			    {1, {"Máscara"}},
+			    {2, {"Cabelo"}},
+			    {3, {"Tronco"}},
+			    {4, {"Pernas"}},
+			    {5, {"Mochila"}},
+			    {6, {"Sapatos"}},
+			    {7, {"Acessórios"}},
+			    {8, {"Camiseta"}},
+			    {9, {"Colete"}},
+			    {10, {"Estampas"}},
+			    {11, {"Parte de cima"}}};
 		};
 
 		struct OutfitProps
 		{
-			std::unordered_map<int, ComponentData> items = {
-			    {0, {"Hats"}},
-			    {1, {"Glasses"}},
-			    {2, {"Ears"}},
-			    {6, {"Watches"}},
-			    {7, {"Bracelets"}}};
+			std::map<int, ComponentData> items = {
+			    {0, {"Chapéus"}},
+			    {1, {"Óculos"}},
+			    {2, {"Brincos"}},
+			    {6, {"Relógios"}},
+			    {7, {"Pulseiras"}}};
 		};
 
         class OutfitEditor {
             
             public: 
 
-            static void SetSelfOutfit(OutfitComponents components, OutfitProps props, bool applyHair);
+            static bool SetSelfOutfit(OutfitComponents components, OutfitProps props, bool applyHair);
 
             // json
             static Folder CheckFolder(std::string folderName = "");
-            static void ApplyOutfitFromJson(std::string folderName, std::string fileName, bool applyHair);
-            static void SaveOutfit(std::string fileName, std::string folder);
+            static bool ApplyOutfitFromJson(std::string folderName, std::string fileName, bool applyHair);
+            static bool SaveOutfit(std::string fileName, std::string folder);
 			static void RefreshList(std::string folderName, std::vector<std::string>& folders, std::vector<std::string>& files);
 
             // check & fix bounds

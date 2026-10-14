@@ -6,12 +6,12 @@ namespace YimMenu::Submenus
 	{
 		auto menu = std::make_shared<Category>("Toxic");
 
-		auto damage = std::make_shared<Group>("Damage", 1);
+		auto damage = std::make_shared<Group>("Dano", 1);
 		damage->AddItem(std::make_shared<PlayerCommandItem>("kill"_J));
 		damage->AddItem(std::make_shared<PlayerCommandItem>("killexploit"_J));
 		damage->AddItem(std::make_shared<PlayerCommandItem>("explode"_J));
 
-		auto griefing = std::make_shared<Group>("Griefing");
+		auto griefing = std::make_shared<Group>("A\u00e7\u00f5es hostis");
 		griefing->AddItem(std::make_shared<PlayerCommandItem>("ceokick"_J));
 
 		menu->AddItem(damage);

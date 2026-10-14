@@ -1,13 +1,14 @@
 #include "core/util/Joaat.hpp"
 #include "Command.hpp"
 #include "Commands.hpp"
+#include "core/frontend/Localization.hpp"
 
 namespace YimMenu
 {
 	Command::Command(std::string name, std::string label, std::string description, int num_args) :
 	    m_Name(name),
-	    m_Label(label),
-	    m_Description(description),
+	    m_Label(Localization::Translate(label)),
+	    m_Description(Localization::Translate(description)),
 	    m_NumArgs(num_args),
 	    m_Hash(Joaat(name))
 	{

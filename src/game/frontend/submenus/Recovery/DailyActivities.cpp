@@ -6,22 +6,22 @@ namespace YimMenu::Submenus
 	{
 		auto dailyActivities = std::make_shared<Category>("Daily Activities");
 
-		auto challengesTab       = std::make_shared<CollapsingHeaderItem>("Challenges");
-		auto hiddenCacheTab      = std::make_shared<CollapsingHeaderItem>("Hidden Caches");
-		auto treasureChestTab    = std::make_shared<CollapsingHeaderItem>("Treasure Chests");
-		auto shipwreckedTab      = std::make_shared<CollapsingHeaderItem>("Shipwreck");
-		auto buriedStashTab      = std::make_shared<CollapsingHeaderItem>("Buried Stashes");
-		auto skydiveTab          = std::make_shared<CollapsingHeaderItem>("Junk Energy Skydives");
-		auto timeTrialsTab       = std::make_shared<CollapsingHeaderItem>("Time Trials");
-		auto exoticExportsTab    = std::make_shared<CollapsingHeaderItem>("Exotic Exports");
-		auto deadDropTab         = std::make_shared<CollapsingHeaderItem>("G's Cache");
-		auto stashHouseTab       = std::make_shared<CollapsingHeaderItem>("Stash House");
-		auto streetDealerTab     = std::make_shared<CollapsingHeaderItem>("Street Dealers");
-		auto lsTagsTab           = std::make_shared<CollapsingHeaderItem>("LS Tags");
-		auto madrazoHitsTab      = std::make_shared<CollapsingHeaderItem>("Madrazo Hits");
-		auto wildlifePhotography = std::make_shared<CollapsingHeaderItem>("Shoot Animals Photography");
+		auto challengesTab       = std::make_shared<CollapsingHeaderItem>("Desafios");
+		auto hiddenCacheTab      = std::make_shared<CollapsingHeaderItem>("Pacotes ocultos");
+		auto treasureChestTab    = std::make_shared<CollapsingHeaderItem>("Ba\u00fas de tesouro");
+		auto shipwreckedTab      = std::make_shared<CollapsingHeaderItem>("Naufr\u00e1gio");
+		auto buriedStashTab      = std::make_shared<CollapsingHeaderItem>("Pacotes enterrados");
+		auto skydiveTab          = std::make_shared<CollapsingHeaderItem>("Saltos de paraquedas Junk Energy");
+		auto timeTrialsTab       = std::make_shared<CollapsingHeaderItem>("Contrarrel\u00f3gios");
+		auto exoticExportsTab    = std::make_shared<CollapsingHeaderItem>("Exporta\u00e7\u00f5es ex\u00f3ticas");
+		auto deadDropTab         = std::make_shared<CollapsingHeaderItem>("Pacote do G");
+		auto stashHouseTab       = std::make_shared<CollapsingHeaderItem>("Casa de estoque");
+		auto streetDealerTab     = std::make_shared<CollapsingHeaderItem>("Traficantes de rua");
+		auto lsTagsTab           = std::make_shared<CollapsingHeaderItem>("Picha\u00e7\u00f5es de Los Santos");
+		auto madrazoHitsTab      = std::make_shared<CollapsingHeaderItem>("Contratos do Madrazo");
+		auto wildlifePhotography = std::make_shared<CollapsingHeaderItem>("Fotografar animais");
 		auto smokeOnTheWater     = std::make_shared<CollapsingHeaderItem>("Smoke on the Water");
-		auto goldenClover        = std::make_shared<CollapsingHeaderItem>("Golden Clover");
+		auto goldenClover        = std::make_shared<CollapsingHeaderItem>("Trevo dourado");
 
 		dailyActivities->AddItem(std::make_shared<CommandItem>("setallactivitiescompleted"_J));
 		dailyActivities->AddItem(std::make_shared<CommandItem>("resetallactivities"_J));

@@ -10,6 +10,7 @@ namespace YimMenu
 	extern void RenderModernTheme();
 	extern void RenderModernVTheme();
 	extern void RenderModularTheme();
+	extern void RenderLXMenuTheme();
 	extern void SetupStyle();
 	extern void DefaultStyle();
 }

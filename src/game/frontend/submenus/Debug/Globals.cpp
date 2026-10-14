@@ -34,7 +34,7 @@ namespace YimMenu::Submenus
 		auto globals = std::make_unique<Category>("Globals");
 
 		auto editor = std::make_unique<Group>("Editor");
-		auto saved = std::make_unique<Group>("Saved");
+		auto saved = std::make_unique<Group>("Salvos");
 
 		static bool ensureVarsLoaded = ([] {
 			SavedVariables::Init();
@@ -77,15 +77,15 @@ namespace YimMenu::Submenus
 			ImGui::BeginGroup();
 
 			ImGui::SetNextItemWidth(200.f);
-			ImGui::InputTextWithHint("##global_name", "Name", globalName, sizeof(globalName));
+			ImGui::InputTextWithHint("##global_name", "Nome", globalName, sizeof(globalName));
 			ImGui::SameLine();
-			if (ImGui::Button("Save"))
+			if (ImGui::Button("Salvar"))
 			{
 				curGlobal.name = globalName;
 				SaveGlobal(curGlobal);
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("Delete"))
+			if (ImGui::Button("Excluir"))
 			{
 				curGlobal.name = globalName;
 				DeleteGlobal(curGlobal);

@@ -1,5 +1,6 @@
 #pragma once
 #include "Category.hpp"
+#include "core/frontend/Localization.hpp"
 
 namespace YimMenu
 {

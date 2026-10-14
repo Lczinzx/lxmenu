@@ -19,6 +19,7 @@ file(GLOB_RECURSE SRC_FILES
 )
 
 add_library(${PROJECT_NAME} MODULE ${SRC_FILES})
+set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "lxmenu")
 set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 23)
 
 target_precompile_headers(${PROJECT_NAME} PUBLIC "${SRC_DIR}/common.hpp")

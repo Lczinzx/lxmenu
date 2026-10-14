@@ -23,9 +23,9 @@ namespace YimMenu::Features
 			}
 
 			if (count > 0)
-				Notifications::Show("Fix All Vehicles", std::format("{} vehicles fixed.", count), NotificationType::Success);
+				Notifications::Show("Reparar todos os ve\u00edculos", std::format("{} ve\u00edculos reparados.", count), NotificationType::Success);
 			else
-				Notifications::Show("Fix All Vehicles", "No vehicles to fix.");
+				Notifications::Show("Reparar todos os ve\u00edculos", "Nenhum ve\u00edculo para reparar.");
 		}
 	};
 

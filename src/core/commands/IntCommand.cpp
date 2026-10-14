@@ -1,5 +1,6 @@
 #include "IntCommand.hpp"
 #include "core/backend/FiberPool.hpp"
+#include "NumericState.hpp"
 
 namespace YimMenu
 {
@@ -14,14 +15,16 @@ namespace YimMenu
 
 	void IntCommand::LoadState(nlohmann::json& value)
 	{
-		m_State = value;
+		if (value.is_number())
+			if (const auto state = ReadCommandInteger(value.get<double>(), m_Min, m_Max))
+				m_State = *state;
 	}
 
 	IntCommand::IntCommand(std::string name, std::string label, std::string description, std::optional<int> min, std::optional<int> max, int def_val) :
 	    Command(name, label, description, 0),
 	    m_Min(min),
 	    m_Max(max),
-	    m_State(def_val)
+	    m_State(ClampCommandValue(def_val, min, max))
 	{
 	}
 
@@ -32,10 +35,11 @@ namespace YimMenu
 
 	void IntCommand::SetState(int state)
 	{
+		state = ClampCommandValue(state, m_Min, m_Max);
+		m_State = state;
 		FiberPool::Push([this] {
 			OnChange();
 		});
-		m_State = state;
 		MarkDirty();
 	}
 

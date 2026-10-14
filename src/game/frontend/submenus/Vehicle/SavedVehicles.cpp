@@ -11,7 +11,7 @@
 
 namespace YimMenu::Submenus
 {
-	static BoolCommand spawnInsideSavedVehicle{"spawninsidesavedveh", "Spawn Inside", "Spawn inside the vehicle."};
+	static BoolCommand spawnInsideSavedVehicle{"spawninsidesavedveh", "Entrar ao criar", "Entra no ve\u00edculo ao cri\u00e1-lo."};
 
 	std::shared_ptr<Category> BuildSavedVehiclesMenu()
 	{
@@ -29,14 +29,14 @@ namespace YimMenu::Submenus
 				if (!Self::GetVehicle() || !Self::GetVehicle().IsValid())
 					return;
 
-				if (ImGui::Button("Save"))
+				if (ImGui::Button("Salvar"))
 					FiberPool::Push([saveToNewFolder] {
 						std::string fileName = TrimString(vehicle_file_name_input);
 						strcpy(vehicle_file_name_input, "");
 
 						if (!fileName.size())
 						{
-							Notifications::Show("Saved Vehicles", "Filename empty!", NotificationType::Warning);
+							Notifications::Show("Ve\u00edculos salvos", "Nome do arquivo vazio!", NotificationType::Warning);
 							return;
 						}
 
@@ -51,23 +51,23 @@ namespace YimMenu::Submenus
 						SavedVehicles::RefreshList(folder, folders, files);
 					});
 				ImGui::SameLine();
-				if (ImGui::Button("Populate Name"))
+				if (ImGui::Button("Preencher nome"))
 					FiberPool::Push([] {
 						std::string name = Self::GetVehicle().GetFullName();
 						strcpy(vehicle_file_name_input, name.c_str());
 					});
 			};
 
-			if (ImGui::Button("Refresh List"))
+			if (ImGui::Button("Atualizar lista"))
 				FiberPool::Push([] {
 					SavedVehicles::RefreshList(folder, folders, files);
 				});
 
 			ImGui::SetNextItemWidth(300.f);
-			auto folder_display = folder.empty() ? "Root" : folder.c_str();
-			if (ImGui::BeginCombo("Folder", folder_display))
+			auto folder_display = folder.empty() ? "Raiz" : folder.c_str();
+			if (ImGui::BeginCombo("Pasta", folder_display))
 			{
-				if (ImGui::Selectable("Root", folder == ""))
+				if (ImGui::Selectable("Raiz", folder == ""))
 				{
 					folder.clear();
 					FiberPool::Push([] {
@@ -91,10 +91,10 @@ namespace YimMenu::Submenus
 			static std::string search;
 
 			ImGui::SetNextItemWidth(300);
-			if (ImGui::InputTextWithHint("###veh_name", "Search", &search))
+			if (ImGui::InputTextWithHint("###veh_name", "Buscar", &search))
 				std::transform(search.begin(), search.end(), search.begin(), tolower);
 
-			ImGui::Text("Saved Vehicles");
+			ImGui::Text("Ve\u00edculos salvos");
 
 			static const auto over_30 = (30 * ImGui::GetTextLineHeightWithSpacing() + 2);
 			const auto box_height = files.size() <= 30 ? (files.size() * ImGui::GetTextLineHeightWithSpacing() + 2) : over_30;
@@ -120,13 +120,13 @@ namespace YimMenu::Submenus
 			ImGui::SameLine();
 			ImGui::BeginGroup();
 			{
-				ImGui::Text("File Name");
+				ImGui::Text("Nome do arquivo");
 				ImGui::SetNextItemWidth(250);
 				ImGui::InputText("##vehiclefilename", vehicle_file_name_input, IM_ARRAYSIZE(vehicle_file_name_input));
 
 				if (folder.empty())
 				{
-					ImGui::Text("Folder Name");
+					ImGui::Text("Nome da pasta");
 					ImGui::SetNextItemWidth(250);
 					ImGui::InputText("##foldername", newFolder, IM_ARRAYSIZE(newFolder));
 					drawSaveVehicleButton(true);
@@ -140,9 +140,9 @@ namespace YimMenu::Submenus
 				ImGui::OpenPopup("##spawncarmodel2");
 			if (ImGui::BeginPopupModal("##spawncarmodel2", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove))
 			{
-				ImGui::Text("Are you sure you want to spawn %s", file.c_str());
+				ImGui::Text("Tem certeza de que deseja criar %s?", file.c_str());
 				ImGui::Spacing();
-				if (ImGui::Button("Yes"))
+				if (ImGui::Button("Sim"))
 				{
 					FiberPool::Push([] {
 						SavedVehicles::Load(folder, file, spawnInsideSavedVehicle.GetState());
@@ -151,7 +151,7 @@ namespace YimMenu::Submenus
 					ImGui::CloseCurrentPopup();
 				}
 				ImGui::SameLine();
-				if (ImGui::Button("No"))
+				if (ImGui::Button("N\u00e3o"))
 				{
 					open_modal = false;
 					ImGui::CloseCurrentPopup();

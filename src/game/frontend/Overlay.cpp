@@ -7,8 +7,8 @@
 
 namespace YimMenu::Features
 {
-	BoolCommand _OverlayEnabled("overlay", "Overlay Enabled", "Show an info overlay at the top left corner of the screen");
-	BoolCommand _OverlayShowFPS("overlayfps", "Overlay Show FPS", "Show frame rate in the info overlay");
+	BoolCommand _OverlayEnabled("overlay", "Ativar sobreposi\u00e7\u00e3o", "Exibe informa\u00e7\u00f5es no canto superior esquerdo da tela");
+	BoolCommand _OverlayShowFPS("overlayfps", "Exibir FPS na sobreposi\u00e7\u00e3o", "Exibe a taxa de quadros na sobreposi\u00e7\u00e3o");
 }
 
 namespace YimMenu

@@ -1,5 +1,6 @@
 #include "FloatCommand.hpp"
 #include "core/backend/FiberPool.hpp"
+#include "NumericState.hpp"
 
 namespace YimMenu
 {
@@ -14,14 +15,16 @@ namespace YimMenu
 
 	void FloatCommand::LoadState(nlohmann::json& value)
 	{
-		m_State = value;
+		if (value.is_number())
+			if (const auto state = ReadCommandFloat(value.get<double>(), m_Min, m_Max))
+				m_State = *state;
 	}
 
 	FloatCommand::FloatCommand(std::string name, std::string label, std::string description, std::optional<float> min, std::optional<float> max, float def_val) :
 	    Command(name, label, description, 0),
 	    m_Min(min),
 	    m_Max(max),
-	    m_State(def_val)
+	    m_State(ReadCommandFloat(def_val, min, max).value_or(ClampCommandValue(0.0f, min, max)))
 	{
 	}
 
@@ -32,10 +35,12 @@ namespace YimMenu
 
 	void FloatCommand::SetState(float state)
 	{
+		const auto normalized = ReadCommandFloat(state, m_Min, m_Max);
+		if (!normalized) return;
+		m_State = *normalized;
 		FiberPool::Push([this] {
 			OnChange();
 		});
-		m_State = state;
 		MarkDirty();
 	}
 

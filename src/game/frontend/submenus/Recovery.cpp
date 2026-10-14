@@ -15,9 +15,9 @@ namespace YimMenu::Submenus
 		auto businesses = std::make_shared<Category>("Businesses");
 		auto casino = std::make_shared<Category>("Casino");
 
-		auto generalGroup = std::make_shared<Group>("General");
-		auto businessGroup = std::make_shared<Group>("General");
-		auto casinoSlots = std::make_shared<Group>("Slot Machines");
+		auto generalGroup = std::make_shared<Group>("Geral");
+		auto businessGroup = std::make_shared<Group>("Geral");
+		auto casinoSlots = std::make_shared<Group>("Ca\u00e7a-n\u00edqueis");
 		//auto casinoWheel = std::make_shared<Group>("Lucky Wheel");
 		//auto casinoBlackJack = std::make_shared<Group>("Blackjack");
 		//auto casinoRoulette = std::make_shared<Group>("Roulette");

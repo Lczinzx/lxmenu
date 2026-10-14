@@ -10,17 +10,17 @@
 
 namespace YimMenu::Submenus
 {
-	static BoolCommand spawnInsideVehicle{"spawninsideveh", "Spawn Inside", "Spawn inside the vehicle."};
-	static BoolCommand spawnVehicleMaxed{"spawnvehmaxed", "Spawn Maxed", "Spawn the vehicle maxed."};
-	static BoolCommand spawnInsidePersonalVehicle{"spawninsidepv", "Spawn Inside", "Spawn inside the personal vehicle."};
-	static BoolCommand spawnClonePersonalVehicle{"spawnclonepv", "Spawn Clone", "Spawn a clone of the persone vehicle."};
+	static BoolCommand spawnInsideVehicle{"spawninsideveh", "Entrar ao criar", "Entra no ve\u00edculo ao cri\u00e1-lo."};
+	static BoolCommand spawnVehicleMaxed{"spawnvehmaxed", "Criar com melhorias m\u00e1ximas", "Cria o ve\u00edculo com todas as melhorias."};
+	static BoolCommand spawnInsidePersonalVehicle{"spawninsidepv", "Entrar ao criar", "Entra no ve\u00edculo pessoal ao cri\u00e1-lo."};
+	static BoolCommand spawnClonePersonalVehicle{"spawnclonepv", "Criar c\u00f3pia", "Cria uma c\u00f3pia do ve\u00edculo pessoal."};
 
 	std::shared_ptr<TabItem> RenderSpawnNewVehicle()
 	{
-		auto tab = std::make_shared<TabItem>("New Vehicle");
+		auto tab = std::make_shared<TabItem>("Novo ve\u00edculo");
 
-		auto spawn = std::make_shared<Group>("Spawn");
-		auto settings = std::make_shared<Group>("Settings");
+		auto spawn = std::make_shared<Group>("Criar");
+		auto settings = std::make_shared<Group>("Configura\u00e7\u00f5es");
 
 		static std::vector<std::string> vehicleNames{};
 		static std::vector<int> vehicleClasses{};
@@ -62,12 +62,12 @@ namespace YimMenu::Submenus
 
 			static char search[64];
 			ImGui::SetNextItemWidth(300.f);
-			ImGui::InputTextWithHint("Name", "Search", search, sizeof(search));
+			ImGui::InputTextWithHint("Nome", "Buscar", search, sizeof(search));
 
 			ImGui::SetNextItemWidth(300.f);
-			if (ImGui::BeginCombo("Class", selectedClass == -1 ? "All" : g_VehicleClassNames[selectedClass]))
+			if (ImGui::BeginCombo("Classe", selectedClass == -1 ? "Todos" : g_VehicleClassNames[selectedClass]))
 			{
-				if (ImGui::Selectable("All", selectedClass == -1))
+				if (ImGui::Selectable("Todos", selectedClass == -1))
 				{
 					selectedClass = -1;
 				}
@@ -89,7 +89,7 @@ namespace YimMenu::Submenus
 			{
 				if (vehicleNames.empty())
 				{
-					ImGui::Text("Natives not cached yet.");
+					ImGui::Text("Fun\u00e7\u00f5es nativas ainda n\u00e3o armazenadas.");
 				}
 				else
 				{
@@ -138,27 +138,27 @@ namespace YimMenu::Submenus
 
 	std::shared_ptr<TabItem> RenderSpawnPersonalVehicle()
 	{
-		auto tab = std::make_shared<TabItem>("Personal Vehicle");
+		auto tab = std::make_shared<TabItem>("Ve\u00edculo pessoal");
 
-		auto spawn = std::make_shared<Group>("Spawn");
-		auto settings = std::make_shared<Group>("Settings");
+		auto spawn = std::make_shared<Group>("Criar");
+		auto settings = std::make_shared<Group>("Configura\u00e7\u00f5es");
 
 		static std::string selectedGarageStr{""};
 
 		spawn->AddItem(std::make_unique<ImGuiItem>([] {
 			if (!*Pointers.IsSessionStarted)
-				return ImGui::TextDisabled("Join GTA Online.");
+				return ImGui::TextDisabled("Entre no GTA Online.");
 
 			PersonalVehicles::Update();
 
 			static char search[64];
 			ImGui::SetNextItemWidth(300.f);
-			ImGui::InputTextWithHint("Name", "Search", search, sizeof(search));
+			ImGui::InputTextWithHint("Nome", "Buscar", search, sizeof(search));
 
 			ImGui::SetNextItemWidth(300.f);
-			if (ImGui::BeginCombo("Garage", selectedGarageStr.empty() ? "All" : selectedGarageStr.c_str()))
+			if (ImGui::BeginCombo("Garagem", selectedGarageStr.empty() ? "Todos" : selectedGarageStr.c_str()))
 			{
-				if (ImGui::Selectable("All", selectedGarageStr.empty()))
+				if (ImGui::Selectable("Todos", selectedGarageStr.empty()))
 				{
 					selectedGarageStr.clear();
 				}
@@ -179,7 +179,7 @@ namespace YimMenu::Submenus
 			{
 				if (PersonalVehicles::GetPersonalVehicles().empty())
 				{
-					ImGui::Text("Stats not loaded yet.");
+					ImGui::Text("Estat\u00edsticas ainda n\u00e3o carregadas.");
 				}
 				else
 				{
@@ -213,7 +213,7 @@ namespace YimMenu::Submenus
 									else
 									{
 										if (!personalVeh->Request(spawnInsidePersonalVehicle.GetState()))
-											Notifications::Show("Spawn Personal Vehicle", "Failed to spawn Personal Vehicle.", NotificationType::Error);
+											Notifications::Show("Criar ve\u00edculo pessoal", "N\u00e3o foi poss\u00edvel criar o ve\u00edculo pessoal.", NotificationType::Error);
 									}
 								});
 							}
@@ -239,7 +239,7 @@ namespace YimMenu::Submenus
 	{
 		auto menu = std::make_shared<Category>("Spawn");
 
-		auto tabBar = std::make_shared<TabBarItem>("Spawn");
+		auto tabBar = std::make_shared<TabBarItem>("Criar");
 
 		tabBar->AddItem(RenderSpawnNewVehicle());
 		tabBar->AddItem(RenderSpawnPersonalVehicle());

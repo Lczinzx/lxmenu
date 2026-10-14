@@ -361,26 +361,26 @@ namespace YimMenu::Submenus
 		switch (data->GetType())
 		{
 		case sStatData::Type::_BOOL:
-			return ImGui::Checkbox("Value", &value.m_AsBool);
+			return ImGui::Checkbox("Valor", &value.m_AsBool);
 		case sStatData::Type::FLOAT:
-			return ImGui::InputFloat("Value", &value.m_AsFloat[0]);
+			return ImGui::InputFloat("Valor", &value.m_AsFloat[0]);
 		case sStatData::Type::INT:
-			return ImGui::InputInt("Value", &value.m_AsInt);
+			return ImGui::InputInt("Valor", &value.m_AsInt);
 		case sStatData::Type::UINT32:
-			return ImGui::InputScalar("Value", ImGuiDataType_U32, &value.m_AsInt);
+			return ImGui::InputScalar("Valor", ImGuiDataType_U32, &value.m_AsInt);
 		case sStatData::Type::UINT16:
-			return ImGui::InputScalar("Value", ImGuiDataType_U16, &value.m_AsInt);
+			return ImGui::InputScalar("Valor", ImGuiDataType_U16, &value.m_AsInt);
 		case sStatData::Type::UINT8:
-			return ImGui::InputScalar("Value", ImGuiDataType_U8, &value.m_AsInt);
+			return ImGui::InputScalar("Valor", ImGuiDataType_U8, &value.m_AsInt);
 		case sStatData::Type::INT64:
-			return ImGui::InputScalar("Value", ImGuiDataType_S64, &value.m_AsU64);
+			return ImGui::InputScalar("Valor", ImGuiDataType_S64, &value.m_AsU64);
 		case sStatData::Type::UINT64:
 		case sStatData::Type::USERID:
-			return ImGui::InputScalar("Value", ImGuiDataType_U64, &value.m_AsU64);
+			return ImGui::InputScalar("Valor", ImGuiDataType_U64, &value.m_AsU64);
 		case sStatData::Type::STRING:
-			return ImGui::InputText("Value", value.m_AsString, sizeof(value.m_AsString));
+			return ImGui::InputText("Valor", value.m_AsString, sizeof(value.m_AsString));
 		case sStatData::Type::PACKED:
-			return ImGui::Bitfield("Value", &value.m_AsU64);
+			return ImGui::Bitfield("Valor", &value.m_AsU64);
 		case sStatData::Type::POS:
 			ImGui::PushItemWidth(50.0f);
 			ImGui::InputFloat("X", &value.m_AsFloat[0]);
@@ -393,27 +393,27 @@ namespace YimMenu::Submenus
 		case sStatData::Type::DATE:
 		{
 			ImGui::PushItemWidth(60.0f);
-			ImGui::InputScalar("Year", ImGuiDataType_U32, &value.m_Date.Year);
+			ImGui::InputScalar("Ano", ImGuiDataType_U32, &value.m_Date.Year);
 			ImGui::SameLine();
 			ImGui::PopItemWidth();
 			ImGui::PushItemWidth(50.0f);
-			ImGui::InputScalar("Month", ImGuiDataType_U32, &value.m_Date.Month);
+			ImGui::InputScalar("M\u00eas", ImGuiDataType_U32, &value.m_Date.Month);
 			ImGui::SameLine();
-			ImGui::InputScalar("Day", ImGuiDataType_U32, &value.m_Date.Day);
+			ImGui::InputScalar("Dia", ImGuiDataType_U32, &value.m_Date.Day);
 			ImGui::SameLine();
-			ImGui::InputScalar("Hour", ImGuiDataType_U32, &value.m_Date.Hour);
+			ImGui::InputScalar("Hora", ImGuiDataType_U32, &value.m_Date.Hour);
 			ImGui::SameLine();
-			ImGui::InputScalar("Minute", ImGuiDataType_U32, &value.m_Date.Minute);
+			ImGui::InputScalar("Minuto", ImGuiDataType_U32, &value.m_Date.Minute);
 			ImGui::SameLine();
-			ImGui::InputScalar("Second", ImGuiDataType_U32, &value.m_Date.Second);
+			ImGui::InputScalar("Segundo", ImGuiDataType_U32, &value.m_Date.Second);
 			ImGui::SameLine();
-			ImGui::InputScalar("Millisecond", ImGuiDataType_U32, &value.m_Date.Millisecond);
+			ImGui::InputScalar("Milissegundo", ImGuiDataType_U32, &value.m_Date.Millisecond);
 			ImGui::PopItemWidth();
 			if (CheckDate(value.m_Date))
 				return true;
 			else
 			{
-				ImGui::TextColored(ImVec4(0.957f, 0.643f, 0.376f, 1.00f), "The entered date or time is invalid, please recheck the input data.");
+				ImGui::TextColored(ImVec4(0.957f, 0.643f, 0.376f, 1.00f), "A data ou o hor\u00e1rio informado \u00e9 inv\u00e1lido. Confira os valores.");
 				return false;
 			}
 		}
@@ -421,7 +421,7 @@ namespace YimMenu::Submenus
 		case sStatData::Type::TEXTLABEL:
 		default:
 			ImGui::BeginDisabled();
-			ImGui::Text("Data type not supported");
+			ImGui::Text("Tipo de dado n\u00e3o compat\u00edvel");
 			ImGui::EndDisabled();
 			return false; // data type not supported
 		}
@@ -475,29 +475,29 @@ namespace YimMenu::Submenus
 	{
 		ImGui::SetNextItemWidth(150.f);
 		if (info.m_IsBoolStat)
-			return ImGui::Checkbox("Value##packed", &value.m_AsBool);
+			return ImGui::Checkbox("Valor##packed", &value.m_AsBool);
 		else
-			return ImGui::InputScalar("Value##packed", ImGuiDataType_U8, &value.m_AsInt);
+			return ImGui::InputScalar("Valor##packed", ImGuiDataType_U8, &value.m_AsInt);
 	}
 
 	std::shared_ptr<Category> BuildStatEditorMenu()
 	{
 		auto menu = std::make_shared<Category>("Stat Editor");
-		auto normal = std::make_shared<Group>("Regular");
-		auto packed = std::make_shared<Group>("Packed");
-		auto packed_range = std::make_shared<Group>("Packed Range");
-		auto from_clipboard = std::make_shared<Group>("From Clipboard");
+		auto normal = std::make_shared<Group>("Comuns");
+		auto packed = std::make_shared<Group>("Compactadas");
+		auto packed_range = std::make_shared<Group>("Intervalo de compactadas");
+		auto from_clipboard = std::make_shared<Group>("Da \u00e1rea de transfer\u00eancia");
 
 		normal->AddItem(std::make_unique<ImGuiItem>([] {
 			if (!NativeInvoker::AreHandlersCached())
-				return ImGui::TextDisabled("Natives not cached yet");
+				return ImGui::TextDisabled("Fun\u00e7\u00f5es nativas ainda n\u00e3o armazenadas");
 
 			static StatInfo current_info;
 			static char stat_buf[48]{};
 			static StatValue value{};
 
 			ImGui::SetNextItemWidth(300.f);
-			if (ImGui::InputText("Name", stat_buf, sizeof(stat_buf)))
+			if (ImGui::InputText("Nome", stat_buf, sizeof(stat_buf)))
 			{
 				current_info = GetStatInfo(stat_buf);
 				if (current_info.IsValid())
@@ -505,10 +505,10 @@ namespace YimMenu::Submenus
 			}
 
 			if (!current_info.IsValid())
-				return ImGui::TextDisabled("Stat not found");
+				return ImGui::TextDisabled("Estat\u00edstica n\u00e3o encontrada");
 			else if (current_info.m_Normalized)
 			{
-				ImGui::Text("Normalized name to: %s", current_info.m_Name.data());
+				ImGui::Text("Nome normalizado para: %s", current_info.m_Name.data());
 			}
 
 			bool can_edit = RenderStatEditor(value, current_info.m_Data);
@@ -516,11 +516,11 @@ namespace YimMenu::Submenus
 			if (can_edit)
 				can_edit = !current_info.m_Data->IsControlledByNetshop();			
 
-			if (ImGui::Button("Refresh"))
+			if (ImGui::Button("Atualizar"))
 				ReadStat(current_info.m_NameHash,value, current_info.m_Data);
 			ImGui::SameLine();
 			ImGui::BeginDisabled(!can_edit);
-			if (ImGui::Button("Write"))
+			if (ImGui::Button("Gravar"))
 				FiberPool::Push([] {
 					WriteStat(current_info.m_NameHash, value, current_info.m_Data);
 				});
@@ -529,20 +529,20 @@ namespace YimMenu::Submenus
 					WriteStat(current_info.m_NameHash, value, current_info.m_Data);
 				});
 			if (!can_edit && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-				ImGui::SetTooltip("This stat should not be edited by the client. Right-click to force the write anyway");
+				ImGui::SetTooltip("Esta estat\u00edstica n\u00e3o deve ser alterada pelo cliente. Clique com o bot\u00e3o direito para for\u00e7ar a grava\u00e7\u00e3o");
 			ImGui::EndDisabled();
 		}));
 
 		packed->AddItem(std::make_unique<ImGuiItem>([] {
 			if (!NativeInvoker::AreHandlersCached())
-				return ImGui::TextDisabled("Natives not cached yet");
+				return ImGui::TextDisabled("Fun\u00e7\u00f5es nativas ainda n\u00e3o armazenadas");
 
 			// TODO: improve packed stat editor
 			static PackedStatInfo current_info{0, false, true};
 			static StatValue value{};
 
 			ImGui::SetNextItemWidth(200.f);
-			if (ImGui::InputInt("Index", &current_info.m_Index))
+			if (ImGui::InputInt("\u00cdndice", &current_info.m_Index))
 			{
 				current_info = GetPackedStatInfo(current_info.m_Index);
 				if (current_info.IsValid())
@@ -550,14 +550,14 @@ namespace YimMenu::Submenus
 			}
 
 			if (!current_info.IsValid())
-				return ImGui::TextDisabled("Index not valid");
+				return ImGui::TextDisabled("\u00cdndice inv\u00e1lido");
 
 			RenderPackedStatEditor(value, current_info);
 
-			if (ImGui::Button("Refresh##packed"))
+			if (ImGui::Button("Atualizar##packed"))
 				ReadPackedStat(value, current_info);
 			ImGui::SameLine();
-			if (ImGui::Button("Write##packed"))
+			if (ImGui::Button("Gravar##packed"))
 				FiberPool::Push([] {
 					WritePackedStat(value, current_info);
 				});
@@ -565,19 +565,19 @@ namespace YimMenu::Submenus
 
 		packed_range->AddItem(std::make_unique<ImGuiItem>([] {
 			if (!NativeInvoker::AreHandlersCached())
-				return ImGui::TextDisabled("Natives not cached yet");
+				return ImGui::TextDisabled("Fun\u00e7\u00f5es nativas ainda n\u00e3o armazenadas");
 
 			static int start{}, end{}, value{};
 
 			ImGui::SetNextItemWidth(150.f);
-			ImGui::InputInt("Start", &start);
+			ImGui::InputInt("In\u00edcio", &start);
 			ImGui::SameLine();
 			ImGui::SetNextItemWidth(150.f);
-			ImGui::InputInt("End", &end);
+			ImGui::InputInt("Fim", &end);
 			ImGui::SetNextItemWidth(150.f);
-			ImGui::InputScalar("Value##packed_range", ImGuiDataType_U8, &value);
+			ImGui::InputScalar("Valor##packed_range", ImGuiDataType_U8, &value);
 			ImGui::SameLine();
-			if (ImGui::Button("Write##packed_range"))
+			if (ImGui::Button("Gravar##packed_range"))
 				FiberPool::Push([] {
 					WritePackedStatRange(start, end, value);
 				});
@@ -585,9 +585,9 @@ namespace YimMenu::Submenus
 
 		from_clipboard->AddItem(std::make_unique<ImGuiItem>([] {
 			if (!NativeInvoker::AreHandlersCached())
-				return ImGui::TextDisabled("Natives not cached yet");
+				return ImGui::TextDisabled("Fun\u00e7\u00f5es nativas ainda n\u00e3o armazenadas");
 
-			if (ImGui::Button("Load from Clipboard"))
+			if (ImGui::Button("Carregar da \u00e1rea de transfer\u00eancia"))
 			{
 				auto clip_text = std::string(ImGui::GetClipboardText());
 				FiberPool::Push([clip_text] {
@@ -597,14 +597,14 @@ namespace YimMenu::Submenus
 
 						if (components.size() != 2)
 						{
-							LOGF(WARNING, "Load From Clipboard: line \"{}\" is malformed", std::string_view{line.begin(), line.end()});
+							LOGF(WARNING, "Carregar da \u00e1rea de transfer\u00eancia: a linha \"{}\" est\u00e1 malformada", std::string_view{line.begin(), line.end()});
 							continue;
 						}
 
 						auto info = GetStatInfo(TrimString(components[0]));
 						if (!info.IsValid())
 						{
-							LOGF(WARNING, "Load From Clipboard: cannot find stat {}", components[0]);
+							LOGF(WARNING, "Carregar da \u00e1rea de transfer\u00eancia: a estat\u00edstica {} n\u00e3o foi encontrada", components[0]);
 							continue;
 						}
 

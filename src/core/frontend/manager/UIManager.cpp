@@ -6,19 +6,20 @@
 namespace YimMenu::Features
 {
 	static const std::vector<std::pair<int, const char*>> g_StyleOptions = {
-		{0, "Classic"},
-		{1, "Modern"},
-		{2, "Modern (Vertical)"},
-	    {3, "Modern (Modular)"},
+		{0, "Cl\u00e1ssico"},
+		{1, "Moderno"},
+		{2, "Moderno (vertical)"},
+	    {3, "Moderno (modular)"},
+		{4, "lxmenu"},
 	};
 
 	// Expose as global reference so other code can use it
 	static ListCommand _StyleSelector{
-		"styleselector",
-		"UI Style",
-		"Choose the UI style",
+		"lxmenustyleselector",
+		"Estilo da interface",
+		"Escolhe o estilo da interface",
 		g_StyleOptions,
-		0};
+		4};
 }
 
 namespace YimMenu
@@ -62,6 +63,9 @@ namespace YimMenu
 			break;
 		case UITheme::Modular:
 			RenderModularTheme();
+			break;
+		case UITheme::LXMenu:
+			RenderLXMenuTheme();
 			break;
 		default:
 			RenderClassicTheme(); // Default theme

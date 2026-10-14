@@ -31,7 +31,9 @@ namespace YimMenu
 			if (!item->CanDraw())
 				continue;
 
+			ImGui::PushID(item.get());
 			item->Draw();
+			ImGui::PopID();
 			item_count++;
 
 			if (m_ItemsPerColumn != -1 && item_count % m_ItemsPerColumn == 0)

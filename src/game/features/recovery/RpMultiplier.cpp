@@ -4,7 +4,7 @@
 
 namespace YimMenu::Features
 {
-	static FloatCommand _RpMultiplierInput{"rpmultiplierinput", "RP Multiplier Input", "RP Mulitplier (< 0 = 0 -> No RP)", std::nullopt, std::nullopt, 1};
+	static FloatCommand _RpMultiplierInput{"rpmultiplierinput", "RP Multiplier Input", "RP Mulitplier (< 0 = 0 -> No RP)", 0.0f, std::nullopt, 1};
 
 	class OverrideRPMultiplier : public LoopedCommand
 	{

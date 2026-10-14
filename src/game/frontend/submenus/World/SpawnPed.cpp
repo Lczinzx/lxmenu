@@ -31,7 +31,7 @@ namespace YimMenu::Submenus
 		menu->AddItem(std::make_unique<ImGuiItem>([] {
 			static char search[64];
 			ImGui::SetNextItemWidth(300.f);
-			ImGui::InputTextWithHint("Name", "Search", search, sizeof(search));
+			ImGui::InputTextWithHint("Nome", "Buscar", search, sizeof(search));
 
 			const int visible = std::min(20, static_cast<int>(g_PedModels.size()));
 			const float height = visible * ImGui::GetTextLineHeightWithSpacing();
@@ -62,8 +62,8 @@ namespace YimMenu::Submenus
 										    !vehicle.IsSeatFree(-1))
 										{
 											Notifications::Show(
-											    "Spawn Ped",
-											    "Cannot spawn ped in vehicle, all seats are occupied, please free a seat first or disable 'Spawn In My Vehicle' option.",
+											    "Criar personagem",
+											    "N\u00e3o \u00e9 poss\u00edvel criar um personagem no ve\u00edculo: todos os assentos est\u00e3o ocupados. Libere um assento ou desative a op\u00e7\u00e3o de cri\u00e1-lo no seu ve\u00edculo.",
 											    NotificationType::Warning);
 											return;
 										}
@@ -197,17 +197,17 @@ namespace YimMenu::Submenus
 
 			ImGui::SameLine();
 			ImGui::BeginGroup();
-			ImGui::BulletText("Ctrl+Click to set player model");
-			ImGui::Checkbox("Invincible", &invincible);
-			ImGui::Checkbox("Spawn Dead", &spawnDead);
-			ImGui::Checkbox("Spawn As Bodyguard", &spawnAsBodyguard);
-			ImGui::Checkbox("Spawn As Cop", &spawnAsCop);
-			ImGui::Checkbox("Spawn In My Vehicle", &spawnInMyVehicle);
-			ImGui::Checkbox("Give All Weapons", &giveAllWeapons);
-			ImGui::Checkbox("Spawn As Prostitute", &spawnAsProstitute);
-			ImGui::Checkbox("Randomize Outfit", &randomizeOutfit);
-			ImGui::Checkbox("Blip Ped", &blipPed);
-			if (ImGui::Button("Remove All"))
+			ImGui::BulletText("Ctrl + clique para definir o modelo do jogador");
+			ImGui::Checkbox("Invenc\u00edvel", &invincible);
+			ImGui::Checkbox("Criar morto", &spawnDead);
+			ImGui::Checkbox("Criar como guarda-costas", &spawnAsBodyguard);
+			ImGui::Checkbox("Criar como policial", &spawnAsCop);
+			ImGui::Checkbox("Criar no meu ve\u00edculo", &spawnInMyVehicle);
+			ImGui::Checkbox("Receber todas as armas", &giveAllWeapons);
+			ImGui::Checkbox("Criar como profissional do sexo", &spawnAsProstitute);
+			ImGui::Checkbox("Traje aleat\u00f3rio", &randomizeOutfit);
+			ImGui::Checkbox("Marcar personagem no mapa", &blipPed);
+			if (ImGui::Button("Remover todos"))
 			{
 				FiberPool::Push([] {
 					for (auto& ped : spawnedPeds)

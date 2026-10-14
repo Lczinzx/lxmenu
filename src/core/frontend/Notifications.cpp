@@ -1,4 +1,5 @@
 #include "Notifications.hpp"
+#include "Localization.hpp"
 
 #include "core/logger/LogHelper.hpp"
 #include "core/backend/FiberPool.hpp"
@@ -27,8 +28,8 @@ namespace YimMenu
 		}
 
 		Notification notification{};
-		notification.m_Title = title;
-		notification.m_Message = message;
+		notification.m_Title = Localization::Translate(title);
+		notification.m_Message = Localization::Translate(message);
 		notification.m_Type = type;
 		notification.m_CreatedOn = std::chrono::system_clock::now();
 		notification.m_Duration = duration;
@@ -37,7 +38,7 @@ namespace YimMenu
 		if (context_function)
 		{
 			notification.m_ContextFunc = context_function;
-			notification.m_ContextFuncName = context_function_name.empty() ? "Context Function" : context_function_name;
+			notification.m_ContextFuncName = context_function_name.empty() ? "Ação relacionada" : Localization::Translate(context_function_name);
 		}
 
 		std::lock_guard<std::mutex> lock(m_mutex);

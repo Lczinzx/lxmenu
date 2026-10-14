@@ -248,7 +248,7 @@ namespace YimMenu::Features
 				return;
 
 			SetAllDailyActivitiesCompleted(true);
-			Notifications::Show("Daily Activities", "Completed all activities, switch session to apply the changes.");
+			Notifications::Show("Atividades di\u00e1rias", "Todas as atividades foram conclu\u00eddas. Troque de sess\u00e3o para aplicar as mudan\u00e7as.");
 		}
 	};
 
@@ -262,7 +262,7 @@ namespace YimMenu::Features
 				return;
 
 			SetAllDailyActivitiesCompleted(false);
-			Notifications::Show("Daily Activities", "Reset all activities, switch session to apply the changes.");
+			Notifications::Show("Atividades di\u00e1rias", "Todas as atividades foram redefinidas. Troque de sess\u00e3o para aplicar as mudan\u00e7as.");
 		}
 	};
 
@@ -300,7 +300,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Hidden Caches", "This Hidden Cache has already been collected.", NotificationType::Error);
+				Notifications::Show("Pacotes ocultos", "Este pacote oculto j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -320,7 +320,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Hidden Caches", "This Hidden Cache has already been collected.", NotificationType::Error);
+				Notifications::Show("Pacotes ocultos", "Este pacote oculto j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -340,7 +340,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Treasure Chests", "This Treasure Chest has already been collected.", NotificationType::Error);
+				Notifications::Show("Ba\u00fas de tesouro", "Este ba\u00fa de tesouro j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -360,7 +360,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Treasure Chests", "This Treasure Chest has already been collected.", NotificationType::Error);
+				Notifications::Show("Ba\u00fas de tesouro", "Este ba\u00fa de tesouro j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -404,7 +404,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Shipwreck", "Shipwreck has already been collected.", NotificationType::Error);
+				Notifications::Show("Naufr\u00e1gio", "O item do naufr\u00e1gio j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -424,7 +424,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Shipwreck", "Shipwreck has already been collected.", NotificationType::Error);
+				Notifications::Show("Naufr\u00e1gio", "O item do naufr\u00e1gio j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -444,7 +444,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Buried Stashes", "This Buried Stash has already been collected.", NotificationType::Error);
+				Notifications::Show("Pacotes enterrados", "Este pacote enterrado j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -464,7 +464,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Buried Stashes", "This Buried Stash has already been collected.", NotificationType::Error);
+				Notifications::Show("Pacotes enterrados", "Este pacote enterrado j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -567,7 +567,7 @@ namespace YimMenu::Features
 
 			if (stat.empty() || Stats::GetInt(stat) != -1)
 			{
-				Notifications::Show("Time Trials", "This Time Trial has already been beaten.", NotificationType::Error);
+				Notifications::Show("Contrarrel\u00f3gios", "Este contrarrel\u00f3gio j\u00e1 foi conclu\u00eddo.", NotificationType::Error);
 				return;
 			}
 
@@ -589,7 +589,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Time Trials", "Please enable the blip from the Interaction Menu.", NotificationType::Error);
+				Notifications::Show("Contrarrel\u00f3gios", "Ative o marcador pelo menu de intera\u00e7\u00e3o.", NotificationType::Error);
 			}
 		}
 	};
@@ -613,7 +613,7 @@ namespace YimMenu::Features
 
 			if (stat.empty() || Stats::GetInt(stat) != -1)
 			{
-				Notifications::Show("Time Trials", "This Time Trial has already been beaten.", NotificationType::Error);
+				Notifications::Show("Contrarrel\u00f3gios", "Este contrarrel\u00f3gio j\u00e1 foi conclu\u00eddo.", NotificationType::Error);
 				return;
 			}
 
@@ -678,7 +678,7 @@ namespace YimMenu::Features
 
 			if (GPBD_Flow::Get()->Entries[Self::GetPlayer().GetId()].TunerCBVDeliveredFlags.Value == 1023)
 			{
-				Notifications::Show("Exotic Exports", "You have already delivered all the vehicles.", NotificationType::Error);
+				Notifications::Show("Exporta\u00e7\u00f5es ex\u00f3ticas", "Voc\u00ea j\u00e1 entregou todos os ve\u00edculos.", NotificationType::Error);
 				return;
 			}
 
@@ -701,13 +701,13 @@ namespace YimMenu::Features
 
 			if (GPBD_Flow::Get()->Entries[Self::GetPlayer().GetId()].TunerCBVDeliveredFlags.Value == 1023)
 			{
-				Notifications::Show("Exotic Exports", "You have already delivered all the vehicles.", NotificationType::Error);
+				Notifications::Show("Exporta\u00e7\u00f5es ex\u00f3ticas", "Voc\u00ea j\u00e1 entregou todos os ve\u00edculos.", NotificationType::Error);
 				return;
 			}
 
 			/*if (!FreemodeDelivery::Get()->DeliveryCooldown1.HasTimePassed(30000))
 			{
-				Notifications::Show("Exotic Exports", "You have just delivered a vehicle, wait a moment.", NotificationType::Error);
+				Notifications::Show("Exporta\u00e7\u00f5es ex\u00f3ticas", "Voc\u00ea acabou de entregar um ve\u00edculo. Aguarde um momento.", NotificationType::Error);
 				return;
 			}*/
 
@@ -733,7 +733,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("G's Cache", "G's Cache has already been collected.", NotificationType::Error);
+				Notifications::Show("Pacote do G", "O pacote do G j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -753,7 +753,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("G's Cache", "G's Cache has already been collected.", NotificationType::Error);
+				Notifications::Show("Pacote do G", "O pacote do G j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -778,7 +778,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Stash House", "Stash House has already been raided.", NotificationType::Error);
+				Notifications::Show("Casa de estoque", "A casa de estoque j\u00e1 foi invadida.", NotificationType::Error);
 			}
 		}
 	};
@@ -848,7 +848,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("LS Tags", "This LS Tag has already been sprayed.", NotificationType::Error);
+				Notifications::Show("Picha\u00e7\u00f5es de Los Santos", "Esta picha\u00e7\u00e3o de Los Santos j\u00e1 foi feita.", NotificationType::Error);
 			}
 		}
 	};
@@ -868,7 +868,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("LS Tags", "This LS Tag has already been sprayed.", NotificationType::Error);
+				Notifications::Show("Picha\u00e7\u00f5es de Los Santos", "Esta picha\u00e7\u00e3o de Los Santos j\u00e1 foi feita.", NotificationType::Error);
 			}
 		}
 	};
@@ -884,7 +884,7 @@ namespace YimMenu::Features
 
 			if (Stats::GetInt("MPX_BAIL_OFFICE_OWNED") == 0)
 			{
-				Notifications::Show("Madrazo Hits", "You must own a Bail Office.", NotificationType::Error);
+				Notifications::Show("Contratos do Madrazo", "Voc\u00ea precisa possuir um escrit\u00f3rio de fian\u00e7as.", NotificationType::Error);
 				return;
 			}
 
@@ -899,7 +899,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Madrazo Hits", "Madrazo Hit has already been completed.", NotificationType::Error);
+				Notifications::Show("Contratos do Madrazo", "O contrato do Madrazo j\u00e1 foi conclu\u00eddo.", NotificationType::Error);
 			}
 		}
 	};
@@ -942,7 +942,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Shoot Animals Photography", "This animal has already been photographed.", NotificationType::Error);
+				Notifications::Show("Fotografar animais", "Este animal j\u00e1 foi fotografado.", NotificationType::Error);
 			}
 		}
 	};
@@ -968,7 +968,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Shoot Animals Photography", "This animal has already been photographed.", NotificationType::Error);
+				Notifications::Show("Fotografar animais", "Este animal j\u00e1 foi fotografado.", NotificationType::Error);
 			}
 		}
 	};
@@ -984,7 +984,7 @@ namespace YimMenu::Features
 
 			if (Stats::GetInt("MPX_SB_WEED_SHOP_OWNED") == 0)
 			{
-				Notifications::Show("Smoke on the Water", "You must own a Smoke on the Water property.", NotificationType::Error);
+				Notifications::Show("Smoke on the Water", "Voc\u00ea precisa possuir o neg\u00f3cio Smoke on the Water.", NotificationType::Error);
 				return;
 			}
 
@@ -994,7 +994,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Smoke on the Water", "This product has already been collected.", NotificationType::Error);
+				Notifications::Show("Smoke on the Water", "Este produto j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -1010,7 +1010,7 @@ namespace YimMenu::Features
 
 			if (Stats::GetInt("MPX_SB_WEED_SHOP_OWNED") == 0)
 			{
-				Notifications::Show("Smoke on the Water", "You must own a Smoke on the Water property.", NotificationType::Error);
+				Notifications::Show("Smoke on the Water", "Voc\u00ea precisa possuir o neg\u00f3cio Smoke on the Water.", NotificationType::Error);
 				return;
 			}
 
@@ -1020,7 +1020,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Smoke on the Water", "This product has already been collected.", NotificationType::Error);
+				Notifications::Show("Smoke on the Water", "Este produto j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -1040,7 +1040,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Golden Clover", "Golden Clover has already been collected.", NotificationType::Error);
+				Notifications::Show("Trevo dourado", "O trevo dourado j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};
@@ -1060,7 +1060,7 @@ namespace YimMenu::Features
 			}
 			else
 			{
-				Notifications::Show("Golden Clover", "Golden Clover has already been collected.", NotificationType::Error);
+				Notifications::Show("Trevo dourado", "O trevo dourado j\u00e1 foi coletado.", NotificationType::Error);
 			}
 		}
 	};

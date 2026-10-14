@@ -36,7 +36,7 @@ namespace YimMenu::Features
 		{
 			if (!*Pointers.IsSessionStarted || Scripts::IsScriptActive("wardrobe_mp"_J))
 			{
-				Notifications::Show("Wardrobe", "Not safe to open the wardrobe at the moment.", NotificationType::Error);
+				Notifications::Show("Guarda-roupa", "N\u00e3o \u00e9 seguro abrir o guarda-roupa agora.", NotificationType::Error);
 				return;
 			}
 
@@ -46,7 +46,7 @@ namespace YimMenu::Features
 			launchData.Heading = Self::GetPed().GetHeading();
 			if (!Scripts::StartScript("wardrobe_mp"_J, eStackSizes::SHOP, &launchData, SCR_SIZEOF(launchData)))
 			{
-				Notifications::Show("Wardrobe", "Failed to open the wardrobe.", NotificationType::Error);
+				Notifications::Show("Guarda-roupa", "N\u00e3o foi poss\u00edvel abrir o guarda-roupa.", NotificationType::Error);
 				return;
 			}
 

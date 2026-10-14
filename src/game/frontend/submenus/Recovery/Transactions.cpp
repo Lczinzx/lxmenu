@@ -129,7 +129,7 @@ namespace YimMenu::Submenus
 			if (cat.second == hash)
 				return cat.first;
 
-		return "UNKNOWN";
+		return "DESCONHECIDO";
 	}
 
 	struct TransactionItemHash
@@ -194,7 +194,7 @@ namespace YimMenu::Submenus
 
 					if (!NETSHOPPING::NET_GAMESERVER_BASKET_START(&txn_id, info.m_Category.m_Hash, info.m_Action.m_Hash, 4))
 					{
-						Notifications::Show("Transactions", "Failed to create basket", NotificationType::Error);
+						Notifications::Show("Transa\u00e7\u00f5es", "N\u00e3o foi poss\u00edvel criar a cesta", NotificationType::Error);
 						txn_failed = true;
 						NETSHOPPING::NET_GAMESERVER_BASKET_END();
 						return;
@@ -219,8 +219,8 @@ namespace YimMenu::Submenus
 
 						if (!NETSHOPPING::NET_GAMESERVER_BASKET_ADD_ITEM(&scr_item, item.m_Quantity))
 						{
-							Notifications::Show("Transactions",
-							    std::format("Failed to add {} (x{}) to basket", item.m_PrimaryItem.m_Name, item.m_Quantity),
+							Notifications::Show("Transa\u00e7\u00f5es",
+							    std::format("N\u00e3o foi poss\u00edvel adicionar {} (x{}) \u00e0 cesta", item.m_PrimaryItem.m_Name, item.m_Quantity),
 							    NotificationType::Error);
 							txn_failed = true;
 							NETSHOPPING::NET_GAMESERVER_BASKET_END();
@@ -232,7 +232,7 @@ namespace YimMenu::Submenus
 				{
 					if (!NETSHOPPING::NET_GAMESERVER_BEGIN_SERVICE(&txn_id, info.m_Category.m_Hash, info.m_Service.m_Item.m_Hash, info.m_Action.m_Hash, info.m_Service.m_Price, 4))
 					{
-						Notifications::Show("Transactions", "Failed to create service", NotificationType::Error);
+						Notifications::Show("Transa\u00e7\u00f5es", "N\u00e3o foi poss\u00edvel criar o servi\u00e7o", NotificationType::Error);
 						txn_failed = true;
 						return;
 					}
@@ -245,7 +245,7 @@ namespace YimMenu::Submenus
 
 				if (!NETSHOPPING::NET_GAMESERVER_CHECKOUT_START(txn_id))
 				{
-					Notifications::Show("Transactions", "Failed to begin checkout", NotificationType::Error);
+					Notifications::Show("Transa\u00e7\u00f5es", "N\u00e3o foi poss\u00edvel iniciar a finaliza\u00e7\u00e3o", NotificationType::Error);
 					txn_failed = true;
 					return;
 				}
@@ -258,11 +258,11 @@ namespace YimMenu::Submenus
 
 				if (txn->m_Status == 3)
 				{
-					Notifications::Show("Transactions", "Transaction complete", NotificationType::Success);
+					Notifications::Show("Transa\u00e7\u00f5es", "Transa\u00e7\u00e3o conclu\u00edda", NotificationType::Success);
 				}
 				else
 				{
-					Notifications::Show("Transactions", "Transaction failed", NotificationType::Error);
+					Notifications::Show("Transa\u00e7\u00f5es", "A transa\u00e7\u00e3o falhou", NotificationType::Error);
 				}
 			}
 		});
@@ -383,7 +383,7 @@ namespace YimMenu::Submenus
 		if (
 		    required ?
 		        ImGui::InputText(label.data(), item.m_Name, sizeof(item.m_Name)) :
-		        ImGui::InputTextWithHint(label.data(), "Optional", item.m_Name, sizeof(item.m_Name)))
+		        ImGui::InputTextWithHint(label.data(), "Opcional", item.m_Name, sizeof(item.m_Name)))
 		{
 			item.m_Hash = Joaat(item.m_Name);
 			if (auto cat_item = Pointers.GetCatalogItem(Pointers.NetCatalog, &item.m_Hash))
@@ -403,7 +403,7 @@ namespace YimMenu::Submenus
 
 		if (!item.m_IsValid && !empty)
 		{
-			SetTransactionError("Item not found!");
+			SetTransactionError("Item n\u00e3o encontrado!");
 			is_valid = false;
 			return false;
 		}
@@ -411,7 +411,7 @@ namespace YimMenu::Submenus
 		// TODO: maybe not check this every tick?
 		if (BANNED_ITEM_HASHES.contains(item.m_Hash))
 		{
-			SetTransactionError("This item has been blocked for your safety");
+			SetTransactionError("Este item foi bloqueado para sua seguran\u00e7a");
 			is_valid = false;
 			return false;
 		}
@@ -420,13 +420,13 @@ namespace YimMenu::Submenus
 		{
 			if (info.m_Type == TransactionInfo::Type::SERVICE)
 			{
-				SetTransactionError(std::format("Item category {} does not match txn category {}", CategoryNameFromHash(item.m_IntendedCategory), info.m_Category.m_Name));
+				SetTransactionError(std::format("A categoria do item {} n\u00e3o corresponde \u00e0 categoria da transa\u00e7\u00e3o {}", CategoryNameFromHash(item.m_IntendedCategory), info.m_Category.m_Name));
 				is_valid = false;
 				return false;
 			}
 			else
 			{
-				SetTransactionWarning(std::format("Item category {} does not match txn category {}", CategoryNameFromHash(item.m_IntendedCategory), info.m_Category.m_Name));
+				SetTransactionWarning(std::format("A categoria do item {} n\u00e3o corresponde \u00e0 categoria da transa\u00e7\u00e3o {}", CategoryNameFromHash(item.m_IntendedCategory), info.m_Category.m_Name));
 			}
 		}
 
@@ -445,29 +445,29 @@ namespace YimMenu::Submenus
 			{
 				if (EditTransactionItem("Item", info, item.m_SecondaryItem, txn_valid, true, false)) // TODO: validate if this corresponds to the correct non-inventory category
 					item.m_Price = item.m_SecondaryItem.m_IntendedPrice;
-				EditTransactionItem("Inventory Slot", info, item.m_PrimaryItem, txn_valid, true, true);
+				EditTransactionItem("Espa\u00e7o do invent\u00e1rio", info, item.m_PrimaryItem, txn_valid, true, true);
 			}
 			else
 			{
 				if (EditTransactionItem("Item", info, item.m_PrimaryItem, txn_valid, true, true))
 					item.m_Price = item.m_PrimaryItem.m_IntendedPrice;
-				EditTransactionItem("Secondary Item", info, item.m_SecondaryItem, txn_valid, false, false); // TODO: is this ever used outside of inventory stuff?
+				EditTransactionItem("Item secund\u00e1rio", info, item.m_SecondaryItem, txn_valid, false, false); // TODO: is this ever used outside of inventory stuff?
 			}
 
 			ImGui::SetNextItemWidth(180.0f);
-			if (ImGui::InputScalar("Quantity", ImGuiDataType_U32, &item.m_Quantity))
+			if (ImGui::InputScalar("Quantidade", ImGuiDataType_U32, &item.m_Quantity))
 			{
 				if (item.m_Quantity == 0)
 					item_to_delete = i; // assume the user wants this item gone
 			}
 
 			ImGui::SetNextItemWidth(180.0f);
-			ImGui::InputInt("Price", &item.m_Price);
+			ImGui::InputInt("Pre\u00e7o", &item.m_Price);
 
 			ImGui::SetNextItemWidth(180.0f);
-			ImGui::InputInt("Stat Value", &item.m_StatValue); // I'm not actually sure what this does ngl
+			ImGui::InputInt("Valor da estat\u00edstica", &item.m_StatValue); // I'm not actually sure what this does ngl
 
-			if (info.m_Basket.m_BasketItems.size() > 1 && ImGui::Button("Delete"))
+			if (info.m_Basket.m_BasketItems.size() > 1 && ImGui::Button("Excluir"))
 				item_to_delete = i;
 			ImGui::PopID();
 
@@ -478,7 +478,7 @@ namespace YimMenu::Submenus
 		if (item_to_delete.has_value())
 			info.m_Basket.m_BasketItems.erase(std::next(info.m_Basket.m_BasketItems.begin(), *item_to_delete));
 
-		if (ImGui::Button("Add Item"))
+		if (ImGui::Button("Adicionar item"))
 		{
 			info.m_Basket.m_BasketItems.push_back({});
 		}
@@ -491,10 +491,10 @@ namespace YimMenu::Submenus
 		if (info.m_Service.m_Item.m_IntendedPrice != 0 || info.m_Action.m_Hash != "NET_SHOP_ACTION_EARN"_J)
 		{
 			ImGui::SetNextItemWidth(180.0f);
-			ImGui::InputInt("Price", &info.m_Service.m_Price);
+			ImGui::InputInt("Pre\u00e7o", &info.m_Service.m_Price);
 			if (info.m_Service.m_Price > info.m_Service.m_Item.m_IntendedPrice && info.m_Action.m_Hash == "NET_SHOP_ACTION_EARN"_J)
 			{
-				SetTransactionError(std::format("Item price exceeds maximum allowed ({})", info.m_Service.m_Item.m_IntendedPrice));
+				SetTransactionError(std::format("O pre\u00e7o do item excede o m\u00e1ximo permitido ({})", info.m_Service.m_Item.m_IntendedPrice));
 				txn_valid = false;
 			}
 		}
@@ -503,29 +503,29 @@ namespace YimMenu::Submenus
 	std::shared_ptr<Category> BuildTransactionsMenu()
 	{
 		auto menu = std::make_shared<Category>("Transactions");
-		auto normal = std::make_shared<Group>("Triggerer");
+		auto normal = std::make_shared<Group>("Acionador");
 
 		normal->AddItem(std::make_unique<ImGuiItem>([] {
 			if (!NativeInvoker::AreHandlersCached())
-				return ImGui::TextDisabled("Natives not cached yet");
+				return ImGui::TextDisabled("Fun\u00e7\u00f5es nativas ainda n\u00e3o armazenadas");
 
 			if (AnticheatBypass::IsFSLProvidingLocalSaves())
-				return ImGui::TextDisabled("Transactions are not supported with FSL local saves enabled");
+				return ImGui::TextDisabled("Transa\u00e7\u00f5es n\u00e3o s\u00e3o compat\u00edveis com salvamentos locais FSL ativados");
 
 			if (!NETSHOPPING::NET_GAMESERVER_CATALOG_IS_VALID())
-				return ImGui::TextDisabled("Catalog not loaded yet");
+				return ImGui::TextDisabled("Cat\u00e1logo ainda n\u00e3o carregado");
 
-			ImGui::Text("Warning: You are solely responsible for what you do with this tool. If you don't know what you're doing, you'll likely get banned");
+			ImGui::Text("Aviso: voc\u00ea \u00e9 respons\u00e1vel pelo uso desta ferramenta. Se n\u00e3o souber o que est\u00e1 fazendo, poder\u00e1 sofrer banimento");
 
 			static TransactionInfo info{};
 			bool txn_valid{true};
 
 			ImGui::SetNextItemWidth(180.0f);
-			if (ImGui::Combo("Type", reinterpret_cast<int*>(&info.m_Type), "Basket\0Service\0"))
+			if (ImGui::Combo("Tipo", reinterpret_cast<int*>(&info.m_Type), "Basket\0Service\0"))
 				OnTransactionTypeChanged(info);
 
 			ImGui::SetNextItemWidth(250.0f);
-			if (ImGui::BeginCombo("Category", info.m_Category.m_Name))
+			if (ImGui::BeginCombo("Categoria", info.m_Category.m_Name))
 			{
 				for (auto& item : NET_SHOP_CATEGORIES)
 				{
@@ -545,7 +545,7 @@ namespace YimMenu::Submenus
 			}
 
 			ImGui::SetNextItemWidth(250.0f);
-			if (ImGui::BeginCombo("Action", info.m_Action.m_Name))
+			if (ImGui::BeginCombo("A\u00e7\u00e3o", info.m_Action.m_Name))
 			{
 				for (auto& item : NET_SHOP_ACTIONS)
 				{
@@ -578,12 +578,12 @@ namespace YimMenu::Submenus
 			ImGui::Separator();
 
 			ImGui::BeginDisabled(!txn_valid);
-			if (ImGui::Button("Trigger"))
+			if (ImGui::Button("Executar"))
 				FiberPool::Push([] {
 					ProcessTransaction(info);
 				});
 			if (!txn_valid && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-				ImGui::SetTooltip("The transaction isn't valid. Ensure that all fields are filled out correctly");
+				ImGui::SetTooltip("A transa\u00e7\u00e3o \u00e9 inv\u00e1lida. Confira se todos os campos est\u00e3o preenchidos corretamente");
 			ImGui::EndDisabled();
 		}));
 

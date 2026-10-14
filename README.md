@@ -1,29 +1,54 @@
-# YimMenuV2
+# lxmenu
 
-Experimental menu for GTA 5: Enhanced
+Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface em português e cores vermelha/preta. Projeto da área [Ferramentas para games de Lucas](https://github.com/Lczinzx#games).
 
-## How to use
+**[Baixar lxmenu.dll](https://github.com/Lczinzx/lxmenu/releases/latest/download/lxmenu.dll)** · [Versões e histórico](https://github.com/Lczinzx/lxmenu/releases) · [Estado das funções](docs/STATUS.md)
 
-1. Download the latest version of FSL from [here](https://www.unknowncheats.me/forum/grand-theft-auto-v/616977-fsl-local-gtao-saves.html) and place WINMM.dll in your GTA V directory. Using FSL is now optional but highly recommended for account safety
-2. Download YimMenuV2 from [GitHub Releases](https://github.com/YimMenu/YimMenuV2/releases/tag/nightly)
-3. Download an injector, such as [Xenos](https://www.unknowncheats.me/forum/general-programming-and-reversing/124013-xenos-injector-v2-3-2-a.html)
-4. Open Rockstar Launcher, select Grand Theft Auto V Enhanced, go to settings, and disable BattlEye. If you are using Steam or Epic Games, you may have to pass the -nobattleye command line parameter as well
-5. Launch GTA V, then use your injector to inject YimMenuV2.dll at the main menu
+## Recursos
 
-## How to open the menu?
+- Interface própria, navegação por abas e categorias e tradução em português.
+- Editor de trajes: salvar/carregar arquivos, peças, texturas e cabelo opcional.
+- Atributos: resistência, força, capacidade pulmonar, direção, pilotagem, tiro e furtividade em 100, juntos ou individualmente.
+- Funções preservadas da base: veículos, teletransporte, inventário, personagem e scripts.
+- Correções em cache, limites numéricos, listas, IDs de controles e seleção de jogadores.
 
-Press the `INSERT` key or `Ctrl+\` to open the menu
- 
-## Common issues
+## Sessões e limites
 
-### I keep getting desynced from public sessions every five minutes
+O alvo é **Online Enhanced**, não GTA Legacy. A busca por sessões com usuários compatíveis é o padrão das instalações novas. Preferências já salvas não são sobrescritas.
 
-We currently do not have a BattlEye bypass, and legitimate hosts will eventually remove you due to a heartbeat failure. There is currently no way to stop this other than using an actual (private) bypass
+**Não há garantia de conexão 100% estável.** A base documenta desconexões por heartbeat com anfitriões protegidos pelo BattlEye. Selecionar sessões compatíveis não corrige esse requisito em sessões convencionais. Consulte [STATUS.md](docs/STATUS.md).
 
-### I removed FSL and all my progress disappeared!
+Dinheiro para terceiros permanece experimental, sem crédito online confirmado. RP para outros jogadores não está implementado. Compilação e testes offline não comprovam efeitos no GTA ou salvamento na conta.
 
-FSL reroutes account save data to disk, so any progress made with FSL will only show up if you have FSL enabled. If you don't want this, you can also use YimMenuV2 without FSL, but this is not recommended
+## Download e uso
 
-### I removed FSL and the game doesn't start up anymore
+Baixe `lxmenu.dll` e `SHA256SUMS.txt` na última release. Confira o arquivo:
 
-This is a known issue; delete "Documents/GTAV Enhanced/Profiles" to fix
+```powershell
+Get-FileHash .\lxmenu.dll -Algorithm SHA256
+```
+
+O menu abre com `INSERT` ou `Ctrl+\`. Configurações, scripts e logs ficam em `%APPDATA%\lxmenu`. Os requisitos de carregamento e limites de conexão seguem a [documentação da base](https://github.com/YimMenu/YimMenuV2#how-to-use).
+
+## Compilar e testar
+
+Requisitos: Windows x64, Visual Studio C++ Build Tools, SDK do Windows, LLVM/Clang com C++23, CMake, Ninja e Python 3. Dependências fixadas em `cmake/`.
+
+```powershell
+.\tools\build.ps1
+.\tools\test.ps1
+```
+
+Saída: `build/lxmenu.dll`. Os testes simulam chamadas GTA e não abrem o jogo.
+
+## Atualizações
+
+Alterações de código enviadas para `main` acionam o GitHub Actions: compilar, testar offline e publicar nova release com DLL e SHA-256. Versões anteriores permanecem disponíveis. Falhas de compilação/testes impedem a publicação daquela execução.
+
+O link de download acompanha a release mais recente. [Processo de atualização](docs/UPDATES.md).
+
+## Créditos e licença
+
+Derivado de [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2), inicialmente no commit `4dae1c6ba6aade8b5f05ac1534dcff09cb394ee3`. Versão independente, sem afiliação oficial com os autores da base ou Rockstar Games.
+
+Licença **GPL-2.0** preservada em [LICENSE](LICENSE). Créditos e dependências originais permanecem no código e histórico. O código-fonte correspondente a cada DLL fica no commit/tag da release.

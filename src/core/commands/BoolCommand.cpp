@@ -23,7 +23,7 @@ namespace YimMenu
 
 	void BoolCommand::LoadState(nlohmann::json& value)
 	{
-		m_State = value;
+		if (value.is_boolean()) m_State = value.get<bool>();
 	}
 
 	bool BoolCommand::GetState()
@@ -33,14 +33,17 @@ namespace YimMenu
 
 	void BoolCommand::SetState(bool state)
 	{
-		if (state && !m_State)
+		if (state == m_State) return;
+		m_Ready = false;
+		m_State = state;
+		if (state)
 		{
 			FiberPool::Push([this] {
 				OnEnable();
 				m_Ready = true;
 			});
 		}
-		else if (!state && m_State)
+		else
 		{
 			FiberPool::Push([this] {
 				OnDisable();
@@ -48,8 +51,6 @@ namespace YimMenu
 			});
 		}
 
-		m_Ready = false;
-		m_State = state;
 		MarkDirty();
 	}
 
