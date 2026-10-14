@@ -7,3 +7,5 @@ inline unsigned long long lastRid=0;
 inline bool socialClub=false, switching=false, transitionOnYield=false, skipCallbacks=false, readyAtLaunch=false;
 inline std::vector<std::function<void()>> jobs;
 }
+
+namespace YimMenu::FriendsTest { inline std::function<void()> afterYield;inline bool active=false,started=false,hosting=false;inline int players=0,hostIndex=-1,playerReads=0; }

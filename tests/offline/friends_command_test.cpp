@@ -37,6 +37,8 @@ void LaunchJoinType(JoinType type){
 #include "../../src/core/commands/LoopedCommand.cpp"
 #include "../../src/game/features/network/NormalFriendsSession.cpp"
 #include "../../src/game/features/network/HomeSessionPreparation.cpp"
+#define LOGF(...) ((void)0)
+#include "../../src/game/features/network/SessionDiagnostics.cpp"
 struct Toggle:YimMenu::BoolCommand{using BoolCommand::BoolCommand;void OnDisable()override{++YimMenu::FriendsTest::restores;}};
 void check(bool b,const char* s){if(!b)throw std::runtime_error(s);std::cout<<"PASS "<<s<<'\n';}
 int main(){
@@ -64,4 +66,11 @@ int main(){
  homePool.SetState(true);ScriptMgr::Yield();home.Tick();check(homePool.GetState(),"held-open overlay does not repeatedly override user settings");
  socialClub=false;home.Tick();socialClub=true;home.Tick();check(!homePool.GetState(),"reopening overlay applies normal preparation once again");
  transition=1;homePool.SetState(true);ScriptMgr::Yield();socialClub=false;home.Tick();socialClub=true;home.Tick();check(homePool.GetState(),"Home preparation leaves active transitions unchanged");transition=0;
+ homePool.SetState(true);ScriptMgr::Yield();homeFast.SetState(true);ScriptMgr::Yield();
+ afterYield=[&]{homeFast.SetState(true);};run();check(launches==3&&homeFast.GetState(),"option changed during preparation blocks session launch");
+ active=false;started=false;auto sample=Features::ReadSessionSnapshot();check(sample.players==0&&sample.hostIndex==-1&&playerReads==0,"diagnostics do not read player count outside active session");
+ active=true;sample=Features::ReadSessionSnapshot();check(playerReads==0,"diagnostics wait for session to start");
+ started=true;players=8;hostIndex=3;hosting=true;sample=Features::ReadSessionSnapshot();
+ check(sample.players==8&&sample.hostIndex==3&&sample.hosting&&playerReads==1,"diagnostics capture native session values");
+ check(homeFast.GetState()==sample.fastJoin&&sample.fastJoinReady,"diagnostics read options without changing them");
 }

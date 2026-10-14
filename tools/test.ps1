@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Path $testOutput -Force | Out-Null
 $compiler = (Get-Command clang-cl.exe -ErrorAction SilentlyContinue).Source
 if (!$compiler -and (Test-Path 'C:/Program Files/LLVM/bin/clang-cl.exe')) { $compiler = 'C:/Program Files/LLVM/bin/clang-cl.exe' }
 if (!$compiler) { throw 'clang-cl ausente. Use um terminal com MSVC e LLVM configurados.' }
-$names = @('numeric_test','list_test','bool_test','bool_async_test','money_plan_test','money_command_test','imgui_ids_test','skills_test','skills_command_test','friends_command_test','outfit_test')
+$names = @('numeric_test','list_test','bool_test','bool_async_test','money_plan_test','money_command_test','imgui_ids_test','skills_test','skills_command_test','friends_command_test','session_trace_test','outfit_test')
 foreach ($name in $names) {
     $argsForCompiler = @('/std:c++latest', '/EHsc', '/MD')
     if ($name -eq 'bool_async_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'bool_async_mocks')) }

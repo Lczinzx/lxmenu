@@ -65,6 +65,8 @@ jobs:
           Busca exclusiva desativada por padrao em instalacoes novas. Nao ha garantia de permanencia em sessoes convencionais nem correcao de heartbeat nesta versao.
           Preparar entrada pelo Home observa abertura do Social Club e aplica configuracao normal uma vez quando nao ha transicao ativa. Convites e selecao de sessao continuam pelo GTA.
           Restauracao de opcoes serializada para evitar callbacks fora de ordem; estados e callbacks pendentes testados.
+          Diagnostico passivo em Rede > Sessao > Entrar: Registrar diagnostico de sessao. Linhas [lxmenu session] no cout.log registram estados e quantidade de jogadores; nao atribuem causa nem alteram conexao.
+          Preparo de entrada aborta se as opcoes forem alteradas durante a espera.
           Dinheiro experimental nao tem credito online confirmado. RP para terceiros nao esta implementado.
           Consulte README e docs/STATUS.md. Arquivos: lxmenu.dll, SHA256SUMS.txt.
           "@

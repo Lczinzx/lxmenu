@@ -40,6 +40,12 @@ namespace YimMenu::Network
 			ScriptMgr::Yield();
 		}
 
+		if (pool->GetState() || fastJoin->GetState())
+		{
+			Notifications::Show("Sessão de amigos", "As opções mudaram durante o preparo. Nenhuma entrada foi iniciada.", NotificationType::Error);
+			return false;
+		}
+
 		// A transition may have started while the command yielded.
 		if (SCRIPT::GET_NUMBER_OF_THREADS_RUNNING_THE_SCRIPT_WITH_THIS_HASH("maintransition"_J) > 0
 		    || STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS())

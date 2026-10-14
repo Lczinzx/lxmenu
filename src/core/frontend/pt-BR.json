@@ -1621,5 +1621,7 @@
   "Criar sessão normal de amigos": "Criar sessão normal de amigos",
   "Cria uma sessão fechada de amigos com busca exclusiva e entrada rápida desativadas. Essas preferências ficam salvas. Não corrige heartbeat nem garante estabilidade online.": "Cria uma sessão fechada de amigos com busca exclusiva e entrada rápida desativadas. Essas preferências ficam salvas. Não corrige heartbeat nem garante estabilidade online.",
   "Preparar entrada pelo Home": "Preparar entrada pelo Home",
-  "Ao abrir o Social Club, desativa busca exclusiva e entrada rápida uma vez. Preferências ficam salvas. Convites continuam pelo GTA. Não corrige heartbeat nem garante permanência online.": "Ao abrir o Social Club, desativa busca exclusiva e entrada rápida uma vez. Preferências ficam salvas. Convites continuam pelo GTA. Não corrige heartbeat nem garante permanência online."
+  "Ao abrir o Social Club, desativa busca exclusiva e entrada rápida uma vez. Preferências ficam salvas. Convites continuam pelo GTA. Não corrige heartbeat nem garante permanência online.": "Ao abrir o Social Club, desativa busca exclusiva e entrada rápida uma vez. Preferências ficam salvas. Convites continuam pelo GTA. Não corrige heartbeat nem garante permanência online.",
+  "Registrar diagnóstico de sessão": "Registrar diagnóstico de sessão",
+  "Registra estados, transições, quantidade de jogadores e índice do anfitrião no log. Não registra nomes, IDs Rockstar ou endereços de rede. Não altera a conexão nem identifica sozinho a causa de uma queda.": "Registra estados, transições, quantidade de jogadores e índice do anfitrião no log. Não registra nomes, IDs Rockstar ou endereços de rede. Não altera a conexão nem identifica sozinho a causa de uma queda."
 }

@@ -13,6 +13,7 @@ Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface 
 - Correções em cache, limites numéricos, listas, IDs de controles e seleção de jogadores.
 - Restauração serializada de opções para evitar callbacks fora de ordem.
 - Preparo normal opcional ao abrir o Home/Social Club.
+- Diagnóstico passivo de sessão no log, com estados e contagem de jogadores.
 
 ## Sessões e limites
 

@@ -27,7 +27,7 @@ Esse modo prioriza usuários compatíveis no matchmaking. Não é uma correção
 
 ## O que os testes comprovam
 
-As 104 verificações offline cobrem validação de trajes, estados numéricos e booleanos, listas, seleção de atributos requisições de dinheiro e o comando real de sessão normal de amigos, com chamadas do jogo simuladas. Chamadas ao GTA são simuladas. Um contexto ImGui real verifica IDs de controles. A suíte não abre nem injeta a DLL no GTA.
+As 121 verificações offline cobrem validação de trajes, estados numéricos e booleanos, listas, seleção de atributos requisições de dinheiro e o comando real de sessão normal de amigos, com chamadas do jogo simuladas. Chamadas ao GTA são simuladas. Um contexto ImGui real verifica IDs de controles. A suíte não abre nem injeta a DLL no GTA.
 
 Compilação e testes offline não comprovam permanência em uma sessão, compatibilidade com toda atualização do jogo ou salvamento na conta. Quando FSL está presente, progressão pode ficar no armazenamento local, conforme a documentação da base.
 
@@ -36,3 +36,13 @@ Compilação e testes offline não comprovam permanência em uma sessão, compat
 Cada opção booleana passa a usar um único processamento pendente. Os callbacks de ativação e restauração são serializados, mudanças rápidas convergem para o último estado solicitado e uma restauração não é executada antes de existir um estado aplicado. A prontidão considera o término dos callbacks. O bloqueio de estado não é mantido durante callbacks que podem ceder execução.
 
 A suíte reproduziu a regressão na implementação anterior com fila LIFO e verificou a correção, incluindo uma alteração da interface durante um callback em execução. Corrigidos também o uso da lista atual de teclas bloqueadas ao criar atalhos e a inicialização do buffer de nomes de teclas. Não foi aberto o GTA.
+
+## Diagnóstico das quedas
+
+Em **Rede → Sessão → Entrar → Registrar diagnóstico de sessão**, a opção começa ativada quando não há preferência salva. Registra linhas `[lxmenu session]` em `%APPDATA%/lxmenu/cout.log`, com os estados da sessão, transição, Social Club, anfitrião local, número de jogadores, índice do anfitrião e estado/prontidão das opções de entrada.
+
+Amostras são lidas uma vez por segundo. Mudanças geram registros; períodos estáveis geram um resumo a cada minuto. `observed_session_ms` mede o tempo desde que a sessão ativa começou a ser observada, e não a idade real de uma sessão que já existia antes de carregar a DLL. Não são incluídos nomes, IDs Rockstar ou endereços de rede nessas linhas.
+
+O diagnóstico não modifica a conexão, não tenta reconectar e não identifica sozinho a causa da queda. Sem logs reais do GTA, heartbeat é uma hipótese compatível com a limitação documentada, não um diagnóstico comprovado deste caso. A revisão das rotinas pesquisadas não encontrou uma saída automática do lxmenu a cada cinco minutos: o valor de 300000 ms em NoIdleKick pertence a um aviso de inatividade, e NETWORK_BAIL no menu de depuração depende de clique.
+
+O preparo normal também foi corrigido para abortar se as opções forem alteradas enquanto aguarda callbacks. Isso evita iniciar uma entrada com a configuração normal cancelada durante a espera.
