@@ -19,7 +19,7 @@ namespace YimMenu::Features
 			if (auto freemode = Scripts::FindScriptThread("freemode"_J); freemode && Scripts::SafeToModifyFreemodeBroadcastGlobals())
 			{
 				Scripts::ForceScriptHost(freemode);
-				player.GetData().m_RunFreemodeStateKick = true;
+				player.GetData()->m_RunFreemodeStateKick = true;
 				CorruptHighBits(&GSBD::Get()->FreemodeState);
 			}
 		}

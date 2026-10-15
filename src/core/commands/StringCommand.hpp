@@ -1,10 +1,13 @@
 #pragma once
 #include "Command.hpp"
+#include <mutex>
 
 namespace YimMenu
 {
 	class StringCommand : public Command
 	{
+		mutable std::mutex m_StateMutex;
+
 	protected:
 		std::string m_StringValue;
 

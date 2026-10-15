@@ -87,7 +87,16 @@ namespace YimMenu::Network
 
 	void LaunchJoinType(JoinType to_launch)
 	{
-		const auto request = NewJoinRequest();
+		LaunchJoinTypeForRequest(to_launch, BeginJoinRequest());
+	}
+
+	JoinRequest BeginJoinRequest() { return NewJoinRequest(); }
+	bool IsJoinRequestCurrent(JoinRequest request) { return request == s_JoinRequest; }
+	void CancelPendingJoinRequests() { (void)NewJoinRequest(); }
+
+	void LaunchJoinTypeForRequest(JoinType to_launch, JoinRequest request)
+	{
+		if (!IsJoinRequestCurrent(request)) return;
 		if (!RequestJoinType(to_launch, request) && request == s_JoinRequest)
 			ShowTransitionFailure();
 	}
@@ -101,7 +110,12 @@ namespace YimMenu::Network
 	void JoinRockstarId(std::uint64_t id)
 	{
 		if (!CanStartSpecificJoin()) return;
-		const auto request = NewJoinRequest();
+		JoinRockstarIdForRequest(id, BeginJoinRequest());
+	}
+
+	void JoinRockstarIdForRequest(std::uint64_t id, JoinRequest request)
+	{
+		if (!IsJoinRequestCurrent(request) || !CanStartSpecificJoin()) return;
 		rage::rlSessionByGamerTaskResult result{};
 		rage::rlTaskStatus status{};
 		rage::rlGamerHandle handle(id);
@@ -130,6 +144,23 @@ namespace YimMenu::Network
 			Notifications::Show("Entrada na sess\u00e3o", "N\u00e3o foi poss\u00edvel obter dados da sess\u00e3o pelo ID Rockstar", NotificationType::Error);
 			return;
 		}
+	}
+
+	void JoinUsername(std::string_view name, bool normal_friend)
+	{
+		if (!CanStartSpecificJoin()) return;
+		// Own the text even if the caller changes its input buffer during Yield.
+		const std::string username(name);
+		const auto request = BeginJoinRequest();
+		const auto rid = ResolveRockstarId(username);
+		if (!IsJoinRequestCurrent(request)) return;
+		if (!rid || !*rid)
+		{
+			Notifications::Show("Entrada na sessão", "Não foi possível obter o ID Rockstar pelo nome de usuário", NotificationType::Error);
+			return;
+		}
+		if (normal_friend && !PrepareNormalFriendsSession()) return;
+		if (IsJoinRequestCurrent(request)) JoinRockstarIdForRequest(*rid, request);
 	}
 
 	std::optional<std::uint64_t> ResolveRockstarId(std::string_view name)

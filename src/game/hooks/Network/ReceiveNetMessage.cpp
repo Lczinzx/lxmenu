@@ -6,6 +6,8 @@
 #include "game/hooks/Hooks.hpp"
 #include "game/gta/Packet.hpp"
 #include "game/backend/Self.hpp"
+#include "game/backend/ReliablePacketReader.hpp"
+#include "game/backend/PackedEventReader.hpp"
 #include "types/network/netEvent.hpp"
 #include "types/network/netMessage.hpp"
 #include "types/rage/datBitBuffer.hpp"
@@ -15,10 +17,12 @@ namespace YimMenu::Hooks
 {
 	static std::optional<rage::netMessage::Type> ReadType(rage::datBitBuffer& buffer)
 	{
+		if (!HasPacketBits(buffer, 15)) return std::nullopt;
 		if (buffer.Read<int>(14) != 0x3246)
 			return std::nullopt;
 
 		auto extended = buffer.Read<bool>(1);
+		if (!HasPacketBits(buffer, extended ? 16 : 8)) return std::nullopt;
 		return buffer.Read<rage::netMessage::Type>(extended ? 16 : 8);
 	}
 
@@ -32,6 +36,8 @@ namespace YimMenu::Hooks
 
 		// TODO: port security ID stuff from V1
 		auto fr_evt = reinterpret_cast<rage::netEventFrameReceived*>(event);
+		if (!fr_evt->m_Data || fr_evt->m_Length > UINT32_MAX / 8)
+			return BaseHook::Get<Network::ReceiveNetMessage, DetourHook<decltype(&Network::ReceiveNetMessage)>>()->Original()(a1, mgr, event);
 		rage::datBitBuffer buffer(fr_evt->m_Data, fr_evt->m_Length, true);
 
 		rage::netMessage::Type type = ReadType(buffer).value_or(rage::netMessage::Type::Invalid);
@@ -64,38 +70,13 @@ namespace YimMenu::Hooks
 			if (!player)
 				break;
 
-			uint32_t count = buffer.Read<uint32_t>(5);
-			uint32_t buffer_size = buffer.Read<uint32_t>(15);
-
-			if (buffer_size > 7296)
-				buffer_size = 7296;
-
-			int remaining = buffer_size;
-
-			while (remaining >= 39)
+			auto records = ReadPackedEvents(buffer);
+			if (!records) break; // Incomplete frames go unchanged to the original receiver.
+			for (auto& record : *records)
 			{
-				int bits_read = buffer.m_BitsRead;
-
-				uint16_t event_id = buffer.Read<uint16_t>(7);
-				uint32_t event_index = buffer.Read<uint32_t>(9);
-				uint32_t event_handled_bits = buffer.Read<uint32_t>(8);
-				uint32_t event_data_size = buffer.Read<uint32_t>(15);
-
-				if (buffer.Read<bool>(1))
-					buffer.Read<uint32_t>(16);
-
-				char event_data[4096 + 1];
-				if (event_data_size)
-				{
-					buffer.ReadArray(event_data, event_data_size);
-				}
-
-				rage::datBitBuffer event_buffer(event_data, sizeof(event_data), true);
-				event_buffer.m_MaxBit = event_data_size + 1;
-
-				ReceiveNetGameEvent(player, event_id, event_index, event_handled_bits, event_buffer);
-
-				remaining -= (int)buffer.m_BitsRead - bits_read;
+				rage::datBitBuffer event_buffer(record.payload.data(), static_cast<unsigned>(record.payload.size()), true);
+				event_buffer.m_MaxBit = record.payloadBits;
+				ReceiveNetGameEvent(player, record.eventId, record.eventIndex, record.handledBits, event_buffer);
 			}
 
 			break;
@@ -103,55 +84,32 @@ namespace YimMenu::Hooks
 		case rage::netMessage::Type::PackedReliables:
 		{
 			auto player = Players::GetByMessageId(fr_evt->m_MsgId);
-
-			auto flags = buffer.Read<int>(4);
-
-			if ((flags & 1) != 0)
+			auto records = ReadReliableDeletions(buffer);
+			if (!records) break; // Leave incomplete frames to the original receiver.
+			for (const auto& record : *records)
 			{
-				auto timestamp = buffer.Read<std::uint32_t>(32);
-				if (auto num_msgs = buffer.Read<int>(5))
-					buffer.Seek(buffer.Read<std::uint32_t>(13));
-			}
+				auto id = record.objectId;
+				bool reject = false;
 
-			if ((flags & 2) != 0)
-			{
-				if (auto num_msgs = buffer.Read<int>(5))
-					buffer.Seek(buffer.Read<std::uint32_t>(13));
-			}
-
-			if ((flags & 4) != 0)
-			{
-				if (auto num_msgs = buffer.Read<int>(5))
+				if (Self::GetPed().GetPointer<void*>() && Self::GetPed().GetNetworkObjectId() == id)
 				{
-					auto sz = buffer.Read<std::uint32_t>(13);
-					auto pos_now = buffer.m_BitsRead;
-					while (pos_now + sz > buffer.m_BitsRead)
-					{
-						auto id = buffer.Read<std::uint16_t>(13);
-						auto token = buffer.Read<int>(5);
-						bool reject = false;
+					if (player)
+						LOGF(WARNING, "Blocked player deletion crash from {}", player.GetName());
+					reject = true;
+				}
 
-						if (Self::GetPed().GetPointer<void*>() && Self::GetPed().GetNetworkObjectId() == id)
-						{
-							if (player)
-								LOGF(WARNING, "Blocked player deletion crash from {}", player.GetName());
-							reject = true;
-						}
+				if (Self::GetVehicle() && Self::GetVehicle().HasControl() && Self::GetVehicle().GetNetworkObjectId() == id)
+				{
+					if (player)
+						LOGF(WARNING, "Blocked vehicle deletion from {}", player.GetName());
+					reject = true;
+				}
 
-						if (Self::GetVehicle() && Self::GetVehicle().HasControl() && Self::GetVehicle().GetNetworkObjectId() == id)
-						{
-							if (player)
-								LOGF(WARNING, "Blocked vehicle deletion from {}", player.GetName());
-							reject = true;
-						}
-
-						if (reject)
-						{
-							rage::datBitBuffer write_buf(fr_evt->m_Data, fr_evt->m_Length);
-							write_buf.Seek(buffer.m_BitsRead - 5 - 13);
-							write_buf.Write<std::uint16_t>(0xFFFF, 16);
-						}
-					}
+				if (reject)
+				{
+					rage::datBitBuffer write_buf(fr_evt->m_Data, fr_evt->m_Length);
+					write_buf.Seek(record.bitOffset);
+					write_buf.Write<std::uint16_t>(0xFFFF, 16);
 				}
 			}
 

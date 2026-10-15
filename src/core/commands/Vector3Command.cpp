@@ -10,16 +10,20 @@ namespace YimMenu
 
 	void Vector3Command::SaveState(nlohmann::json& value)
 	{
+		const auto state = GetState();
 		value = nlohmann::json::object();
-		value["x"] = m_State.x;
-		value["y"] = m_State.y;
-		value["z"] = m_State.z;
+		value["x"] = state.x;
+		value["y"] = state.y;
+		value["z"] = state.z;
 	}
 
 	void Vector3Command::LoadState(nlohmann::json& value)
 	{
 		if (const auto decoded = ReadCommandComponents<3>(value, {"x", "y", "z"}))
+		{
+			std::lock_guard lock(m_StateMutex);
 			m_State = {(*decoded)[0], (*decoded)[1], (*decoded)[2]};
+		}
 	}
 
 	Vector3Command::Vector3Command(std::string name, std::string label, std::string description, rage::fvector3 def_val) :
@@ -30,13 +34,17 @@ namespace YimMenu
 
 	rage::fvector3 Vector3Command::GetState()
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_State;
 	}
 
 	void Vector3Command::SetState(const rage::fvector3& state)
 	{
 		if (!std::isfinite(state.x) || !std::isfinite(state.y) || !std::isfinite(state.z)) return;
-		m_State = state;
+		{
+			std::lock_guard lock(m_StateMutex);
+			m_State = state;
+		}
 		FiberPool::Push(GuardCallback([this] {
 			OnChange();
 		}));

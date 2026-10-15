@@ -1,6 +1,7 @@
 #include "Settings.hpp"
 
 #include "IStateSerializer.hpp"
+#include "JsonArchive.hpp"
 #include "Settings.hpp"
 
 
@@ -16,6 +17,12 @@ namespace YimMenu
 	void Settings::InitializeImpl(File settingsFile)
 	{
 		m_SettingsFile = settingsFile;
+		auto restore = m_SettingsFile; restore += L".restore";
+		if (std::filesystem::exists(restore))
+		{
+			try { JsonArchive::Write(m_SettingsFile, JsonArchive::Read(restore)); std::filesystem::remove(restore); }
+			catch (const std::exception& e) { LOG(WARNING) << "Restauração: " << e.what(); }
+		}
 
 		if (!settingsFile.Exists())
 		{
@@ -23,12 +30,10 @@ namespace YimMenu
 			return;
 		}
 
-		std::ifstream file(m_SettingsFile);
 
 		try
 		{
-			file >> m_Json;
-			file.close();
+			m_Json = JsonArchive::Read(m_SettingsFile);
 		}
 		catch (std::exception&)
 		{
@@ -57,15 +62,25 @@ namespace YimMenu
 			m_LateLoaders.pop();
 		}
 
-		if (m_InitialLoadDone && ShouldSave())
+		if (m_InitialLoadDone && ShouldSave() && std::chrono::steady_clock::now() >= m_NextSaveRetry)
 		{
 			for (auto& serializer : m_StateSerializers)
 				if (serializer->IsStateDirty())
 					SaveComponentImpl(serializer);
 
-			std::ofstream file(m_SettingsFile, std::ios::out | std::ios::trunc);
-			file << m_Json.dump(4);
-			file.close();
+			try
+			{
+				JsonArchive::WriteWithBackup(m_SettingsFile, m_Json);
+				m_SaveRetryDelay = std::chrono::seconds(1);
+				m_NextSaveRetry = {};
+			}
+			catch (const std::exception& e)
+			{
+				for (auto* serializer : m_StateSerializers) serializer->MarkStateDirty();
+				m_NextSaveRetry = std::chrono::steady_clock::now() + m_SaveRetryDelay;
+				m_SaveRetryDelay = std::min(m_SaveRetryDelay * 2, std::chrono::seconds(30));
+				LOG(WARNING) << "Configurações não gravadas: " << e.what();
+			}
 		}
 	}
 
@@ -106,11 +121,19 @@ namespace YimMenu
 
 	void Settings::Reset()
 	{
-		std::ofstream file(m_SettingsFile, std::ios::out | std::ios::trunc);
-		file << "{}" << std::endl;
-		file.close();
+		try { JsonArchive::Write(m_SettingsFile, nlohmann::json::object()); }
+		catch (const std::exception& e) { LOG(WARNING) << "Configurações: " << e.what(); }
 		m_Json.clear();
 		m_InitialLoadDone = true;
+	}
+
+	void Settings::RequestBackupRestore()
+	{
+		auto& instance = GetInstance();
+		std::lock_guard lock(instance.m_Mutex);
+		auto backup = instance.m_SettingsFile; backup += L".bak";
+		auto restore = instance.m_SettingsFile; restore += L".restore";
+		JsonArchive::Write(restore, JsonArchive::Read(backup));
 	}
 
 	bool Settings::ShouldSave()

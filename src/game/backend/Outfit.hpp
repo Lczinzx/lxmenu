@@ -47,7 +47,10 @@ namespace YimMenu
             
             public: 
 
-            static bool SetSelfOutfit(OutfitComponents components, OutfitProps props, bool applyHair);
+            static bool SetSelfOutfit(OutfitComponents components, OutfitProps props, bool applyHair, bool recordUndo = true);
+            static bool CaptureUndoPoint();
+            static bool UndoLastChange();
+            static bool HasUndoFor(int handle, std::uint32_t model);
 
             // json
             static Folder CheckFolder(std::string folderName = "");

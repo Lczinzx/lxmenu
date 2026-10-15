@@ -2,6 +2,10 @@
 
 O alvo é **GTA V Online Enhanced em Windows x64**. Esta é uma versão personalizada independente.
 
+## Expansão experimental build-11
+
+As expansões locais 1 a 4 estão reunidas nesta versão. A compilação x64 e 797 verificações offline em 46 executáveis passaram; chamadas GTA são simuladas. Veja as [novidades, correções e pendências](RELEASE_NOTES.md). O aviso de NAT e as quedas relatados na build-10 continuam sem solução comprovada no jogo; não interpretar a publicação como certificação de estabilidade online.
+
 | Área | Estado |
 | --- | --- |
 | Interface em português e tema vermelho/preto | Compilados; prévia testada |

@@ -9,6 +9,7 @@
 #include "core/commands/BoolCommand.hpp"
 #include "FriendsTestState.hpp"
 #include "game/gta/Network.hpp"
+#include "JoinRequestState.hpp"
 namespace YimMenu {
 Command::Command(std::string n,std::string l,std::string d,int):m_Name(n),m_Label(l),m_Description(d),m_Hash(Joaat(n)){Commands::AddCommand(this);}
 void Command::Call(){OnCall();}

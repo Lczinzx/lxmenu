@@ -1,4 +1,4 @@
-#include "Items.hpp"
+#include "game/frontend/items/Items.hpp"
 #include "game/commands/PlayerCommand.hpp"
 #include "core/commands/Commands.hpp"
 #include "core/backend/FiberPool.hpp"
@@ -10,6 +10,7 @@ namespace YimMenu
 	    m_Command(Commands::GetCommand<PlayerCommand>(id)),
 	    m_LabelOverride(label_override)
 	{
+		m_SearchCommand = id;
 	}
 
 	void PlayerCommandItem::Draw()
@@ -22,12 +23,12 @@ namespace YimMenu
 
 		if (ImGui::Button(m_LabelOverride.has_value() ? m_LabelOverride.value().data() : m_Command->GetLabel().data()))
 		{
-            auto selected = Players::GetSelected();
-            if (selected.IsValid())
+            auto selected = Players::GetSelectedIdentity();
+            if (selected)
             {
                 auto command = m_Command;
-                FiberPool::Push(command->GuardCallback([command, rid = selected.GetRID()] {
-                    auto target = Players::GetByRID(rid);
+                FiberPool::Push(command->GuardCallback([command, selected] {
+                    auto target = Players::Resolve(selected);
                     if (target.IsValid()) command->Call(target);
                 }));
             }

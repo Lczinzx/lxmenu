@@ -59,7 +59,8 @@ namespace YimMenu::Submenus
 		{
 			g_SelectedRid = rid;
 			g_SelectedPlayer = data;
-			strncpy(g_SelectedPlayerName, data->m_Name.data(), sizeof(g_SelectedPlayerName));
+			strncpy(g_SelectedPlayerName, data->m_Name.c_str(), sizeof(g_SelectedPlayerName) - 1);
+			g_SelectedPlayerName[sizeof(g_SelectedPlayerName) - 1] = '\0';
 		}
 
 		if (data->m_FetchedData && ImGui::IsItemHovered())
@@ -117,7 +118,7 @@ namespace YimMenu::Submenus
 				g_SelectedPlayer->m_Name = g_SelectedPlayerName;
 			}
 
-			int old_rid = g_SelectedRid;
+			const std::uint64_t old_rid = g_SelectedRid;
 			ImGui::SetNextItemWidth(180.0f);
 			if (ImGui::InputScalar("ID Rockstar", ImGuiDataType_U64, &g_SelectedRid))
 			{
@@ -151,8 +152,8 @@ namespace YimMenu::Submenus
 
 			if (ImGui::Button("Entrar"))
 			{
-				FiberPool::Push([] {
-					Network::JoinRockstarId(g_SelectedRid);
+				FiberPool::Push([rid = g_SelectedRid] {
+					Network::JoinRockstarId(rid);
 				});
 			}
 
@@ -186,11 +187,11 @@ namespace YimMenu::Submenus
 		ImGui::InputText("Nome de usu\u00e1rio", name_buf, sizeof(name_buf));
 		ImGui::SameLine();
 		if (ImGui::Button("Adicionar"))
-			FiberPool::Push([] {
-				auto rid = YimMenu::Network::ResolveRockstarId(name_buf);
+			FiberPool::Push([username = std::string(name_buf)] {
+				auto rid = YimMenu::Network::ResolveRockstarId(username);
 				if (rid)
 				{
-					SavedPlayers::AddPlayerData(*rid, name_buf);
+					SavedPlayers::AddPlayerData(*rid, username);
 				}
 				else
 				{

@@ -14,6 +14,8 @@ namespace YimMenu
 		bool m_InitialLoadDone;
 		nlohmann::json m_Json;
 		std::mutex m_Mutex;
+		std::chrono::steady_clock::time_point m_NextSaveRetry{};
+		std::chrono::seconds m_SaveRetryDelay{1};
 
 	public:
 		Settings();
@@ -48,6 +50,9 @@ namespace YimMenu
 		{
 			return GetInstance().m_SettingsFile.string();
 		}
+
+		// Applied on the next initialization, before any component is loaded.
+		static void RequestBackupRestore();
 
 	private:
 		static Settings& GetInstance()

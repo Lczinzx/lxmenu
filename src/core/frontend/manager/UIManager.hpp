@@ -13,6 +13,7 @@ namespace YimMenu
 		ModernV,
 		Modular,
 		LXMenu,
+		LXCompact,
 	};
 
 	class UIManager

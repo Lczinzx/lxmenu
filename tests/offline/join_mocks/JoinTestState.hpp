@@ -18,4 +18,9 @@ inline std::function<void()> onDispatch,onYield,onJoin;
 inline std::function<void(rage::scrNativeCallContext*)> handler;
 struct Task{rage::rlSessionByGamerTaskResult* result;bool* success;rage::rlTaskStatus* status;};
 inline std::vector<Task> tasks;
+inline bool avatarsAvailable = true, avatarsAsync = true, avatarsSuccess = true, prepareSuccess = true;
+inline int avatarCalls = 0, prepareCalls = 0;
+inline std::uint64_t avatarRid = 314159;
+inline std::function<void()> onPrepare;
+inline rage::rlGetAvatarsContext* avatarContext = nullptr;
 }

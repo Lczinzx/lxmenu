@@ -4,6 +4,10 @@
 #include "game/frontend/items/Items.hpp"
 #include "Self/OutfitEditor.hpp"
 #include "Self/Weapons.hpp"
+#include "Self/Visuals.hpp"
+#include "Self/Animations.hpp"
+#include "Self/WeaponWorkshop.hpp"
+#include "Self/Survival.hpp"
 
 namespace YimMenu::Submenus
 {
@@ -81,10 +85,14 @@ namespace YimMenu::Submenus
 		attributes->AddItem(std::make_shared<CommandItem>("lxskillstealth"_J));
 		main->AddItem(attributes);
 		AddCategory(std::move(main));
+		AddCategory(BuildVisualsMenu());
+		AddCategory(BuildAnimationsMenu());
 
 		AddCategory(BuildWeaponsMenu());
 
 		auto outfitEditorCategory = YimMenu::CreateOutfitsMenu();
 		AddCategory(std::move(outfitEditorCategory));
+		AddCategory(BuildWeaponWorkshopMenu());
+		AddCategory(BuildSurvivalMenu());
 	}
 }

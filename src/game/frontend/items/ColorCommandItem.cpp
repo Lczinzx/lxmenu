@@ -10,6 +10,7 @@ namespace YimMenu
 	    m_Command(Commands::GetCommand<ColorCommand>(id)),
 	    m_LabelOverride(labelOverride)
 	{
+		m_SearchCommand = id;
 	}
 
 	void ColorCommandItem::Draw()

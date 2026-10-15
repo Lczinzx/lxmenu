@@ -9,6 +9,7 @@
 #include "../../src/core/commands/BoolCommand.hpp"
 #include "FriendsTestState.hpp"
 #include "../../src/game/gta/Network.hpp"
+#include "JoinRequestState.hpp"
 namespace YimMenu {
 Command::Command(std::string n,std::string l,std::string d,int a):m_Name(n),m_Label(l),m_Description(d),m_Hash(Joaat(n)){Commands::AddCommand(this);}
 void Command::Call(){OnCall();}
@@ -37,6 +38,7 @@ void LaunchJoinType(JoinType type){
 #include "../../src/core/commands/LoopedCommand.cpp"
 #include "../../src/game/features/network/NormalFriendsSession.cpp"
 #include "../../src/game/features/network/HomeSessionPreparation.cpp"
+#include "../../src/game/features/network/CancelJoin.cpp"
 #define LOGF(...) ((void)0)
 #include "../../src/game/features/network/SessionDiagnostics.cpp"
 struct Toggle:YimMenu::BoolCommand{using BoolCommand::BoolCommand;void OnDisable()override{++YimMenu::FriendsTest::restores;}};
@@ -73,4 +75,19 @@ int main(){
  started=true;players=8;hostIndex=3;hosting=true;sample=Features::ReadSessionSnapshot();
  check(sample.players==8&&sample.hostIndex==3&&sample.hosting&&playerReads==1,"diagnostics capture native session values");
  check(homeFast.GetState()==sample.fastJoin&&sample.fastJoinReady,"diagnostics read options without changing them");
+ int cancelBefore=cancellations;socialClub=false;home.Tick();socialClub=true;home.Tick();
+ check(cancellations==cancelBefore+1,"opening Home cancels older menu requests exactly once");
+ home.Tick();check(cancellations==cancelBefore+1,"held overlay does not repeatedly cancel newer menu requests");
+ transition=1;socialClub=false;home.Tick();socialClub=true;home.Tick();
+ check(cancellations==cancelBefore+1,"Home opened during an active transition preserves its legitimate menu target");transition=0;
+ switching=true;socialClub=false;home.Tick();socialClub=true;home.Tick();
+ check(cancellations==cancelBefore+1,"Home opened during a player switch also preserves the already-started transition");switching=false;
+ homePool.SetState(true);homeFast.SetState(true);ScriptMgr::Yield();ScriptMgr::Yield();
+ const auto joinsBefore=joinRequests;afterYield=[] {Network::CancelPendingJoinRequests();};Network::JoinNormalFriend(987654);
+ check(joinRequests==joinsBefore,"friend preparation cannot start an old join after cancellation during callback restoration");
+ homePool.SetState(true);ScriptMgr::Yield();const auto launchesBefore=launches;
+ afterYield=[] {Network::CancelPendingJoinRequests();};run();
+ check(launches==launchesBefore,"normal friend session creation also respects a newer request during preparation");
+ const auto generationBefore=requestGeneration;cancelBefore=cancellations;Features::_CancelPendingJoin.Call();
+ check(cancellations==cancelBefore+1&&requestGeneration!=generationBefore,"actual cancel-join command invalidates the pending request generation");
 }

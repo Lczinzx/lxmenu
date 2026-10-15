@@ -3,6 +3,7 @@
 #include "game/frontend/submenus/Vehicle/SpawnVehicle.hpp"
 #include "Vehicle/VehicleEditor.hpp"
 #include "Vehicle/SavedVehicles.hpp"
+#include "Vehicle/VehicleTools.hpp"
 
 namespace YimMenu::Submenus
 {
@@ -45,5 +46,6 @@ namespace YimMenu::Submenus
 		AddCategory(BuildSpawnVehicleMenu());
 		AddCategory(BuildVehicleEditorMenu());
 		AddCategory(BuildSavedVehiclesMenu());
+		AddCategory(BuildVehicleToolsMenu());
 	}
 }

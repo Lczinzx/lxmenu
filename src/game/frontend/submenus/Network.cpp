@@ -41,16 +41,7 @@ namespace YimMenu::Submenus
 			ImGui::SameLine();
 			if (ImGui::Button("Entrar##username"))
 				FiberPool::Push([username = std::string(name_buf), normal = normal_friend] {
-					auto rid = YimMenu::Network::ResolveRockstarId(username);
-					if (rid)
-					{
-						if (normal) YimMenu::Network::JoinNormalFriend(*rid);
-						else YimMenu::Network::JoinRockstarId(*rid);
-					}
-					else
-					{
-						Notifications::Show("Entrada na sess\u00e3o", "N\u00e3o foi poss\u00edvel obter o ID Rockstar pelo nome de usu\u00e1rio", NotificationType::Error);
-					}
+					YimMenu::Network::JoinUsername(username, normal);
 				});
 
 			ImGui::SetNextItemWidth(150.0f);
@@ -62,6 +53,7 @@ namespace YimMenu::Submenus
 					else YimMenu::Network::JoinRockstarId(rid);
 				});
 		}));
+		joinGroup->AddItem(std::make_shared<CommandItem>("lxcancelpendingjoin"_J));
 
 		bountyGroup->AddItem(std::make_shared<IntCommandItem>("bountyamount"_J, "Valor"));
 		bountyGroup->AddItem(std::make_shared<BoolCommandItem>("anonymousbounty"_J, "An\u00f4nima"));

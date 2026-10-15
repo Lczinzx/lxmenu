@@ -2,6 +2,7 @@
 #include "Command.hpp"
 #include "Commands.hpp"
 #include "core/frontend/Localization.hpp"
+#include "core/frontend/QuickAccess.hpp"
 
 namespace YimMenu
 {
@@ -17,11 +18,13 @@ namespace YimMenu
 
 	void Command::Call()
 	{
+		QuickAccess::Get().Record(m_Name);
 		OnCall();
 	}
 
 	void Command::MarkDirty()
 	{
+		QuickAccess::Get().Record(m_Name);
 		Commands::MarkDirty();
 	}
 }

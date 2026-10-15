@@ -28,6 +28,7 @@ namespace YimMenu
 
 	public:
 		std::recursive_mutex mutex;
+		bool CanUndo() { return ready && Outfit::OutfitEditor::HasUndoFor(cachedPed, cachedModel); }
 
 		void QueueAction(std::function<void()> action)
 		{
@@ -87,7 +88,7 @@ namespace YimMenu
 		{
 			std::lock_guard lock(mutex);
 			auto current = Self::GetPed();
-			if (!current) { ready = false; return; }
+			if (!current) { ready = false; cachedPed = 0; cachedModel = 0; Outfit::OutfitEditor::HasUndoFor(0, 0); return; }
 			auto ped = current.GetHandle();
 			cachedPed = ped; cachedModel = current.GetModel();
 			for (auto& t : components.items)
@@ -319,10 +320,20 @@ namespace YimMenu
 			if (ImGui::Button("Traje aleat\u00f3rio"))
 				editor.QueueAction([] {
 					std::lock_guard lock(editor.mutex);
-					if (Self::GetPed()) Self::GetPed().RandomizeOutfit2();
+					if (Outfit::OutfitEditor::CaptureUndoPoint()) Self::GetPed().RandomizeOutfit2();
 					editor.RefreshStats();
 				});
 
+			ImGui::SameLine();
+			ImGui::BeginDisabled(!editor.CanUndo());
+			if (ImGui::Button("Desfazer alteração do traje"))
+				editor.QueueAction([] {
+					std::lock_guard lock(editor.mutex);
+					if (!Outfit::OutfitEditor::UndoLastChange())
+						Notifications::Show("Traje", "Não foi possível desfazer para este personagem.", NotificationType::Warning);
+					editor.RefreshStats();
+				});
+			ImGui::EndDisabled();
 			editor.RenderComponents();
 			ImGui::SameLine();
 			editor.RenderComponentsTextures();

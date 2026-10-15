@@ -208,17 +208,14 @@ namespace YimMenu
 		PLAYER::SET_PLAYER_WANTED_LEVEL_NOW(GetId(), false);
 	}
 
-	PlayerData& Player::GetData()
+	std::shared_ptr<PlayerData> Player::GetData()
 	{
-		static PlayerData empty_data;
-		if (IsValid())
-			return Players::GetPlayerData(GetId());
-		return empty_data;
+		return Players::GetPlayerData(m_Handle);
 	}
 
 	bool Player::IsModder()
 	{
-		return GetData().m_IsModder;
+		return GetData()->m_IsModder.load();
 	}
 
 	void Player::SetVisibleLocally(bool visible)

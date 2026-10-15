@@ -54,6 +54,23 @@ int main(int argc,char** argv){
  ComponentData item;item.drawable_id=99;item.drawable_id_max=-1;OutfitEditor::CheckBoundsDrawable(item,-1);
  require(item.drawable_id==-1,"no prop variations keeps clear sentinel");
  item.texture_id=-10;item.texture_id_max=2;OutfitEditor::CheckBoundsTexture(item,0);require(item.texture_id==0,"texture never negative");
+ OutfitComponents changes;changes.items.clear();changes.items[3]={"",2,1,1};
+ OutfitProps changedProps;changedProps.items.clear();changedProps.items[0]={"",2,1};
+ const auto beforeComponents=PED::components;
+ const auto beforeProps=PED::props;
+ require(OutfitEditor::SetSelfOutfit(changes,changedProps,true)&&OutfitEditor::HasUndoFor(1,1234),"outfit edit creates undo point");
+ require(OutfitEditor::UndoLastChange()&&PED::components==beforeComponents&&PED::props==beforeProps,"undo restores all components palettes and cleared props");
+ changes.items[3].drawable_id=4;OutfitEditor::SetSelfOutfit(changes,changedProps,true);
+ OutfitTest::model=9999;writes=PED::writes;
+ require(!OutfitEditor::UndoLastChange()&&PED::writes==writes&&!OutfitEditor::HasUndoFor(1,1234),"character model change discards undo without writes");
+ OutfitTest::model=1234;
+ for(int i=0;i<25;++i){changes.items[3].drawable_id=i%5;OutfitEditor::SetSelfOutfit(changes,changedProps,true);}
+ int undone=0;while(OutfitEditor::UndoLastChange())++undone;
+ require(undone==20,"outfit undo history bounded to twenty changes");
+ OutfitEditor::CaptureUndoPoint();PED::components[3]={0,0,0};
+ require(OutfitEditor::UndoLastChange()&&PED::components[3]!=std::array<int,3>{0,0,0},"explicit snapshot supports random outfit undo");
+ OutfitEditor::CaptureUndoPoint();OutfitTest::handle=2;writes=PED::writes;
+ require(!OutfitEditor::UndoLastChange()&&PED::writes==writes,"respawned ped cannot receive old undo snapshot");
  OutfitTest::handle=0;
  require(!OutfitEditor::SaveOutfit("absent","nova")&&!OutfitEditor::ApplyOutfitFromJson("nova","partial.json",false),"missing ped fails without native writes");
 }

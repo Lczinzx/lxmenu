@@ -8,10 +8,27 @@ New-Item -ItemType Directory -Path $testOutput -Force | Out-Null
 $compiler = (Get-Command clang-cl.exe -ErrorAction SilentlyContinue).Source
 if (!$compiler -and (Test-Path 'C:/Program Files/LLVM/bin/clang-cl.exe')) { $compiler = 'C:/Program Files/LLVM/bin/clang-cl.exe' }
 if (!$compiler) { throw 'clang-cl ausente. Use um terminal com MSVC e LLVM configurados.' }
-$names = @('numeric_test','component_test','account_name_test','ordered_callbacks_test','button_test','list_test','bool_test','bool_async_test','money_plan_test','money_command_test','imgui_ids_test','skills_test','skills_command_test','friends_command_test','session_trace_test','region_state_test','region_command_test','pending_join_test','script_dispatch_test','outfit_test')
+$names = @('numeric_test','component_test','account_name_test','ordered_callbacks_test','button_test','list_test','bool_test','bool_async_test','money_plan_test','money_command_test','imgui_ids_test','skills_test','skills_command_test','friends_command_test','session_trace_test','region_state_test','region_command_test','pending_join_test','script_dispatch_test','reliable_packet_test','packed_event_test','quick_access_test','runtime_profile_test','runtime_profile_async_test','command_state_concurrency_test','state_serialization_test','navigation_index_test','animation_request_test','player_all_test','saved_players_fetch_scope_test','lx_vision_test','lua_draft_test','json_archive_test','outfit_test')
+$names += @('teleport_history_test')
+$names += @('matchmaking_lifecycle_test','self_update_test')
+$names += @('vehicle_tool_request_test','weapon_loadout_test')
+$names += @('local_teleport_test')
+$names += @('survival_plan_test','survival_command_test','local_map_plan_test')
+$names += @('players_registry_test','player_info_snapshot_test')
+$names += @('saved_player_ui_test')
 foreach ($name in $names) {
     $argsForCompiler = @('/std:c++latest', '/EHsc', '/MD')
-    if ($name -in @('bool_async_test','ordered_callbacks_test','button_test')) { $argsForCompiler += @('-I', (Join-Path $testRoot 'bool_async_mocks')) }
+    if ($name -eq 'saved_player_ui_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'saved_player_ui_mocks')) }
+    if ($name -eq 'players_registry_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'players_mocks')) }
+    if ($name -eq 'player_info_snapshot_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'player_info_mocks'), '-I', (Join-Path $testRoot 'players_mocks')) }
+    if ($name -eq 'survival_command_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'survival_mocks'), '-I', (Join-Path $testRoot 'bool_async_mocks')) }
+    if ($name -eq 'local_map_plan_test') { $argsForCompiler += @('-I', (Join-Path $BuildDir '_deps/pugixml-src/src')) }
+    if ($name -eq 'local_teleport_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'local_teleport_mocks')) }
+    if ($name -eq 'matchmaking_lifecycle_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'matchmaking_mocks')) }
+    if ($name -eq 'self_update_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'self_update_mocks')) }
+    if ($name -in @('bool_async_test','ordered_callbacks_test','button_test','runtime_profile_async_test')) { $argsForCompiler += @('-I', (Join-Path $testRoot 'bool_async_mocks')) }
+    if ($name -eq 'lx_vision_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'lx_vision_mocks'), '-I', (Join-Path $testRoot 'bool_async_mocks')) }
+    if ($name -eq 'player_all_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'player_all_mocks')) }
     if ($name -eq 'friends_command_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'friends_mocks')) }
     if ($name -eq 'region_command_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'region_mocks'), '-I', (Join-Path $testRoot 'friends_mocks')) }
     if ($name -eq 'pending_join_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'join_mocks')) }
@@ -21,7 +38,12 @@ foreach ($name in $names) {
     $argsForCompiler += @('-I', (Join-Path $testRoot 'outfit_mocks'), '-I', (Join-Path $projectRoot 'src'), '-I', (Join-Path $BuildDir '_deps/json-src/single_include'), '-I', (Join-Path $BuildDir '_deps/imgui-src'), (Join-Path $testRoot "$name.cpp"))
     $argsForCompiler += ('/Fe' + (Join-Path $testOutput "$name.exe"))
     $argsForCompiler += ('/Fo' + (Join-Path $testOutput "$name.obj"))
-    if ($name -in @('imgui_ids_test','button_test')) { $argsForCompiler += @('/link', (Join-Path $BuildDir 'imgui.lib')) }
+    if ($name -eq 'local_map_plan_test') {
+        # Compile the exact pinned parser library used in production.
+        $argsForCompiler = $argsForCompiler | Where-Object { $_ -ne ('/Fo' + (Join-Path $testOutput "$name.obj")) }
+        $argsForCompiler += @((Join-Path $BuildDir '_deps/pugixml-src/src/pugixml.cpp'), ('/Fo' + $testOutput + '/'))
+    }
+    if ($name -in @('imgui_ids_test','button_test','navigation_index_test')) { $argsForCompiler += @('/link', (Join-Path $BuildDir 'imgui.lib')) }
     & $compiler @argsForCompiler
     if ($LASTEXITCODE -ne 0) { throw "Falha na compilacao do teste $name" }
 }

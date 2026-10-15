@@ -8,16 +8,10 @@
 #include "game/gta/Natives.hpp"
 #include "types/network/CNetGamePlayer.hpp"
 #include "types/network/rlGamerInfo.hpp"
+#include <algorithm>
 
 namespace YimMenu::Submenus
 {
-	static std::string BuildIPStr(int field1, int field2, int field3, int field4)
-	{
-		std::ostringstream oss;
-		oss << field1 << '.' << field2 << '.' << field3 << '.' << field4;
-		return oss.str();
-	}
-
 	std::shared_ptr<Category> BuildInfoMenu()
 	{
 		auto menu = std::make_shared<Category>("Info");
@@ -25,130 +19,78 @@ namespace YimMenu::Submenus
 		auto teleportGroup = std::make_shared<Group>("Teletransporte");
 		auto playerOptionsGroup = std::make_shared<Group>("Informa\u00e7\u00f5es");
 
-		playerOptionsGroup->AddItem(std::make_shared<ImGuiItem>([] {
-			if (Players::GetSelected().IsValid())
-				ImGui::Text("%s", Players::GetSelected().GetName());
-		}));
-		playerOptionsGroup->AddItem(std::make_shared<BoolCommandItem>("spectate"_J));
-		playerOptionsGroup->AddItem(std::make_shared<ImGuiItem>([] {
-			if (Players::GetSelected().IsValid())
-			{
-				ImGui::Text("N\u00edvel: %d (%d RP)", Players::GetSelected().GetRank(), Players::GetSelected().GetRP());
-				ImGui::Text("Dinheiro: %d", Players::GetSelected().GetMoney());
-
-				if (Players::GetSelected().GetPed())
-				{
-					auto health = Players::GetSelected().GetPed().GetHealth();
-					auto maxHealth = Players::GetSelected().GetPed().GetMaxHealth();
-					std::string healthStr = std::format("Vida: {}/{} ({:.2f}%)", health, maxHealth, (float)health / maxHealth * 100.0f);
-					ImGui::Text("%s", healthStr.c_str());
-
-					auto coords = Players::GetSelected().GetPed().GetPosition();
-					ImGui::Text("Coordenadas: %.2f, %.2f, %.2f", coords.x, coords.y, coords.z);
-
-					auto distance = Players::GetSelected().GetPed().GetPosition().GetDistance(Self::GetPed().GetPosition());
-					ImGui::Text("Dist\u00e2ncia: %.2f", distance);
-				}
-				else
-				{
-					ImGui::Text("Personagem ausente ou exclu\u00eddo");
-				}
-
-				auto rid1 = Players::GetSelected().GetRID();
-
-				std::string ridStr = std::to_string(rid1);
-
-				ImGui::Text("ID Rockstar:");
-				ImGui::SameLine();
-				if (ImGui::SmallButton(std::to_string(rid1).c_str()))
-				{
-					ImGui::SetClipboardText(std::to_string(rid1).c_str());
-				}
-
-				auto& platformAccountId = Players::GetSelected().GetHandle()->m_PlatformAccountId;
-				switch (platformAccountId.m_Platform)
-				{
-				case PlatformAccountId::PLATFORM_XBOX:
-					ImGui::Text("ID de usu\u00e1rio Xbox:");
-					ImGui::SameLine();
-					if (ImGui::SmallButton(std::to_string(platformAccountId.m_XboxUserId).c_str()))
-					{
-						ImGui::SetClipboardText(std::to_string(platformAccountId.m_XboxUserId).c_str());
-					}
-					break;
-				case PlatformAccountId::PLATFORM_STEAM:
-					ImGui::Text("ID Steam:");
-					ImGui::SameLine();
-					if (ImGui::SmallButton(std::to_string(platformAccountId.m_SteamId).c_str()))
-					{
-						ImGui::SetClipboardText(std::to_string(platformAccountId.m_SteamId).c_str());
-					}
-					break;
-				case PlatformAccountId::PLATFORM_EPIC:
-					ImGui::Text("ID da conta Epic:");
-					ImGui::SameLine();
-					if (ImGui::SmallButton(platformAccountId.m_EpicAccountId))
-					{
-						ImGui::SetClipboardText(platformAccountId.m_EpicAccountId);
-					}
-					break;
-				default:
-					break;
-				}
-
-
-				auto ip = Players::GetSelected().GetExternalAddress();
-
-				auto addr2 = BuildIPStr(ip.m_IpAddress.m_Field1, ip.m_IpAddress.m_Field2, ip.m_IpAddress.m_Field3, ip.m_IpAddress.m_Field4);
-
-				ImGui::Text("Endere\u00e7o IP:");
-				ImGui::SameLine();
-				if (ImGui::SmallButton(addr2.c_str()))
-				{
-					ImGui::SetClipboardText(addr2.c_str());
-				}
-
-				if (ImGui::Button("Adicionar aos salvos"))
-					SavedPlayers::GetPlayerData(Players::GetSelected());
-				ImGui::SameLine();
-				if (ImGui::Button("Ver perfil do Social Club"))
-					FiberPool::Push([] {
-						uint64_t handle[13];
-						NETWORK::NETWORK_HANDLE_FROM_PLAYER(Players::GetSelected().GetId(), handle, std::size(handle));
-						NETWORK::NETWORK_SHOW_PROFILE_UI(handle);
-					});
-				ImGui::SameLine();
-				if (ImGui::Button("Adicionar amigo"))
-					FiberPool::Push([] {
-						uint64_t handle[13];
-						NETWORK::NETWORK_HANDLE_FROM_PLAYER(Players::GetSelected().GetId(), handle, std::size(handle));
-						NETWORK::NETWORK_ADD_FRIEND(handle, "");
-					});
-
-				if (ImGui::Button("Mais informa\u00e7\u00f5es"))
-					ImGui::OpenPopup("Mais informa\u00e7\u00f5es");
-
-				ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-				if (ImGui::BeginPopupModal("Mais informa\u00e7\u00f5es", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_Modal | ImGuiWindowFlags_AlwaysAutoResize))
-				{
-					ImGui::Text("Lat\u00eancia m\u00e9dia: %.2f", Players::GetSelected().GetAverageLatency());
-					ImGui::Text("Perda de pacotes: %.2f", Players::GetSelected().GetAveragePacketLoss());
-
-					ImGui::Spacing();
-
-					if (ImGui::Button("Fechar") || ((!ImGui::IsWindowHovered() && !ImGui::IsAnyItemHovered()) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)))
-						ImGui::CloseCurrentPopup();
-
-					ImGui::EndPopup();
-				}
-			}
-			else
-			{
-				Players::SetSelected(Self::GetPlayer());
-				ImGui::Text("Nenhum jogador ainda!");
-			}
-		}));
-
+        playerOptionsGroup->AddItem(std::make_shared<ImGuiItem>([] {
+            Players::RequestInfoRefresh();
+            const auto list = Players::GetInfoSnapshot();
+            const auto selected = Players::GetSelectedIdentity();
+            for (const auto& player : *list)
+                if (player.identity == selected) { ImGui::Text("%s", player.name.c_str()); break; }
+        }));
+        playerOptionsGroup->AddItem(std::make_shared<BoolCommandItem>("spectate"_J));
+        playerOptionsGroup->AddItem(std::make_shared<ImGuiItem>([] {
+            Players::RequestInfoRefresh();
+            const auto list = Players::GetInfoSnapshot();
+            const auto selected = Players::GetSelectedIdentity();
+            const auto found = std::ranges::find_if(*list, [&](const auto& player) { return player.identity == selected; });
+            if (found != list->end())
+            {
+                const auto& player = *found;
+                ImGui::Text("Nível: %d (%d RP)", player.rank, player.rp);
+                ImGui::Text("Dinheiro: %d", player.money);
+                if (player.pedAvailable)
+                {
+                    const auto percentage = player.maxHealth > 0 ? static_cast<float>(player.health) / player.maxHealth * 100.f : 0.f;
+                    ImGui::Text("Vida: %d/%d (%.2f%%)", player.health, player.maxHealth, percentage);
+                    ImGui::Text("Coordenadas: %.2f, %.2f, %.2f", player.position.x, player.position.y, player.position.z);
+                    if (player.distanceAvailable) ImGui::Text("Distância: %.2f", player.distance);
+                }
+                else ImGui::Text("Personagem ausente ou excluído");
+                const auto rid = std::to_string(player.identity.rid);
+                ImGui::Text("ID Rockstar:");
+                ImGui::SameLine();
+                if (ImGui::SmallButton(rid.c_str())) ImGui::SetClipboardText(rid.c_str());
+                if (!player.platformLabel.empty())
+                {
+                    ImGui::Text("%s", player.platformLabel.c_str());
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton(player.platformValue.c_str())) ImGui::SetClipboardText(player.platformValue.c_str());
+                }
+                ImGui::Text("Endereço IP:");
+                ImGui::SameLine();
+                if (ImGui::SmallButton(player.externalAddress.c_str())) ImGui::SetClipboardText(player.externalAddress.c_str());
+                if (ImGui::Button("Adicionar aos salvos"))
+                    FiberPool::Push([identity = player.identity, name = player.name] {
+                        if (Players::Resolve(identity).GetHandle()) SavedPlayers::AddPlayerData(identity.rid, name);
+                    });
+                ImGui::SameLine();
+                if (ImGui::Button("Ver perfil do Social Club"))
+                    FiberPool::Push([identity = player.identity] {
+                        if (!Players::Resolve(identity).GetHandle()) return;
+                        uint64_t handle[13]{};
+                        NETWORK::NETWORK_HANDLE_FROM_PLAYER(identity.slot, handle, std::size(handle));
+                        NETWORK::NETWORK_SHOW_PROFILE_UI(handle);
+                    });
+                ImGui::SameLine();
+                if (ImGui::Button("Adicionar amigo"))
+                    FiberPool::Push([identity = player.identity] {
+                        if (!Players::Resolve(identity).GetHandle()) return;
+                        uint64_t handle[13]{};
+                        NETWORK::NETWORK_HANDLE_FROM_PLAYER(identity.slot, handle, std::size(handle));
+                        NETWORK::NETWORK_ADD_FRIEND(handle, "");
+                    });
+                if (ImGui::Button("Mais informações")) ImGui::OpenPopup("Mais informações");
+                ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+                if (ImGui::BeginPopupModal("Mais informações", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_Modal | ImGuiWindowFlags_AlwaysAutoResize))
+                {
+                    ImGui::Text("Latência média: %.2f", player.latency);
+                    ImGui::Text("Perda de pacotes: %.2f", player.packetLoss);
+                    ImGui::Spacing();
+                    if (ImGui::Button("Fechar") || ((!ImGui::IsWindowHovered() && !ImGui::IsAnyItemHovered()) && ImGui::IsMouseClicked(ImGuiMouseButton_Left))) ImGui::CloseCurrentPopup();
+                    ImGui::EndPopup();
+                }
+            }
+            else ImGui::Text("Nenhum jogador ainda!");
+        }));
 		menu->AddItem(playerOptionsGroup);
 
 		

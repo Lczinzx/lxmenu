@@ -34,5 +34,9 @@ namespace YimMenu
 		{
 			m_Vehicle = m_SelfPed.GetVehicle();
 		}
+		else
+		{
+			m_Vehicle = Vehicle(nullptr);
+		}
 	}
 }

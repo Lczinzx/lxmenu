@@ -8,12 +8,14 @@ namespace YimMenu
 
 	void StringCommand::SaveState(nlohmann::json& value)
 	{
-		value = m_StringValue;
+		value = GetString();
 	}
 
 	void StringCommand::LoadState(nlohmann::json& value)
 	{
-		m_StringValue = value.get<std::string>();
+		auto decoded = value.get<std::string>();
+		std::lock_guard lock(m_StateMutex);
+		m_StringValue = std::move(decoded);
 	}
 
 	StringCommand::StringCommand(std::string name, std::string label, std::string description, std::string defaultValue) :
@@ -24,12 +26,16 @@ namespace YimMenu
 
 	std::string StringCommand::GetString() const
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_StringValue;
 	}
 
 	void StringCommand::SetStringValue(const std::string& value)
 	{
-		m_StringValue = value;
+		{
+			std::lock_guard lock(m_StateMutex);
+			m_StringValue = value;
+		}
 		OnChange();
 		MarkDirty();
 	}

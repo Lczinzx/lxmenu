@@ -2,6 +2,7 @@
 
 #include "game/backend/Players.hpp"
 #include "game/backend/Self.hpp"
+#include "core/frontend/QuickAccess.hpp"
 
 namespace YimMenu
 {
@@ -14,8 +15,9 @@ namespace YimMenu
 	void PlayerAllCommand::OnCall()
 	{
 		std::vector<Player> validPlayers;
-		validPlayers.reserve(Players::GetPlayers().size() - 1);
-		for (auto& p : Players::GetPlayers())
+		auto players = Players::GetPlayers();
+		validPlayers.reserve(players.size());
+		for (auto& p : players)
 		{
 			if (p.second.IsValid() && (!Self::GetPlayer().IsValid() || p.second.GetId() != Self::GetPlayer().GetId()))
 				validPlayers.push_back(p.second);
@@ -43,11 +45,13 @@ namespace YimMenu
 
 	void PlayerCommand::Call(Player target)
 	{
+		QuickAccess::Get().Record(m_Name);
 		OnCall(target);
 	}
 
 	void PlayerCommand::Call(const std::vector<Player>& targets)
 	{
+		QuickAccess::Get().Record(m_Name);
 		OnCall(targets);
 	}
 }

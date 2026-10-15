@@ -9,6 +9,7 @@ namespace YimMenu
 	    m_Command(Commands::GetCommand<StringCommand>(id)),
 	    m_LabelOverride(label_override)
 	{
+		m_SearchCommand = id;
 	}
 
 	void StringCommandItem::Draw()

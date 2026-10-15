@@ -10,11 +10,12 @@ namespace YimMenu
 
 	void IntCommand::SaveState(nlohmann::json& value)
 	{
-		value = m_State;
+		value = GetState();
 	}
 
 	void IntCommand::LoadState(nlohmann::json& value)
 	{
+		std::lock_guard lock(m_StateMutex);
 		if (value.is_number())
 			if (const auto state = ReadCommandInteger(value.get<double>(), m_Min, m_Max))
 				m_State = *state;
@@ -30,13 +31,16 @@ namespace YimMenu
 
 	int IntCommand::GetState()
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_State;
 	}
 
 	void IntCommand::SetState(int state)
 	{
-		state = ClampCommandValue(state, m_Min, m_Max);
-		m_State = state;
+		{
+			std::lock_guard lock(m_StateMutex);
+			m_State = ClampCommandValue(state, m_Min, m_Max);
+		}
 		FiberPool::Push(GuardCallback([this] {
 			OnChange();
 		}));
@@ -45,11 +49,13 @@ namespace YimMenu
 
 	std::optional<int> IntCommand::GetMinimum()
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_Min;
 	}
 
 	std::optional<int> IntCommand::GetMaximum()
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_Max;
 	}
 }

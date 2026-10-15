@@ -1,4 +1,6 @@
 #include "Menu.hpp"
+#include "game/frontend/submenus/QuickTools.hpp"
+#include "game/features/self/LXCrosshair.hpp"
 #include "core/frontend/manager/UIManager.hpp"
 #include "core/renderer/Renderer.hpp"
 #include "game/frontend/fonts/Fonts.hpp"
@@ -27,10 +29,12 @@ namespace YimMenu
 		UIManager::AddSubmenu(std::make_shared<Submenus::Recovery>());
 		UIManager::AddSubmenu(std::make_shared<Submenus::Settings>());
 		UIManager::AddSubmenu(std::make_shared<Submenus::Debug>());
+		UIManager::AddSubmenu(CreateQuickTools());
 
 		Renderer::AddRendererCallback(
 		    [&] {
 			    ProcessOnboarding();
+			    DrawLXCrosshair();
 			    if (!GUI::IsOpen())
 				    return;
 

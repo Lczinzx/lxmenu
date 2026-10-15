@@ -11,6 +11,7 @@ namespace YimMenu
 	    m_Command(Commands::GetCommand<FloatCommand>(id)),
 	    m_LabelOverride(label_override)
 	{
+		m_SearchCommand = id;
 	}
 
 	void FloatCommandItem::Draw()

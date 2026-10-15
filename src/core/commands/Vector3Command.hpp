@@ -1,11 +1,14 @@
 #pragma once
 #include "types/rage/vector.hpp"
 #include "Command.hpp"
+#include <mutex>
 
 namespace YimMenu
 {
 	class Vector3Command : public Command
 	{
+		mutable std::mutex m_StateMutex;
+
 	protected:
 		virtual void OnChange() {};
 		virtual void OnCall() override;

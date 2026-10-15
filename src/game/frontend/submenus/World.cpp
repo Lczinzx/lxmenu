@@ -1,6 +1,7 @@
 #include "World.hpp"
 #include "game/frontend/items/Items.hpp"
 #include "World/SpawnPed.hpp"
+#include "World/MapWorkshop.hpp"
 
 namespace YimMenu::Submenus
 {
@@ -62,5 +63,6 @@ namespace YimMenu::Submenus
 		AddCategory(std::move(main));
 		AddCategory(std::move(BuildSpawnPedMenu()));
 		AddCategory(std::move(iplsGroup));
+		AddCategory(BuildMapWorkshopMenu());
 	}
 };

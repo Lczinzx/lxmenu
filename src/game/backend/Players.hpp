@@ -1,99 +1,57 @@
 #pragma once
 #include "PlayerData.hpp"
+#include "PlayerInfoSnapshot.hpp"
 #include "game/gta/Player.hpp"
+#include <chrono>
+#include <memory>
+#include <mutex>
+#include <unordered_map>
 
 namespace YimMenu
 {
 	class Players
 	{
-		std::unordered_map<uint8_t, Player> m_Players{};
-		std::unordered_map<uint8_t, PlayerData> m_PlayerDatas{};
-		Player m_SelectedPlayer{};
-
+		struct Entry
+		{
+			Player player;
+			PlayerInfoSnapshot info;
+			std::shared_ptr<PlayerData> data = std::make_shared<PlayerData>();
+		};
+		std::mutex m_Mutex;
+		std::unordered_map<std::uint8_t, std::shared_ptr<Entry>> m_Players;
+		PlayerIdentity m_Selected;
+		std::uint64_t m_Epoch = 1, m_NextGeneration = 0;
+		PlayerInfoListSnapshot m_Snapshot = std::make_shared<const PlayerInfoList>();
+		bool m_RefreshQueued = false;
+		std::chrono::steady_clock::time_point m_NextRefresh{};
 	public:
-		static void Init()
-		{
-			GetInstance().InitImpl();
-		}
-
-		static void Shutdown()
-		{
-			GetInstance().ShutdownImpl();
-		}
-
-		static void OnPlayerJoin(CNetGamePlayer* player)
-		{
-			GetInstance().OnPlayerJoinImpl(player);
-		}
-
-		static void OnPlayerLeave(CNetGamePlayer* player)
-		{
-			GetInstance().OnPlayerLeaveImpl(player);
-		}
-
-		static Player GetSelected()
-		{
-			return GetInstance().m_SelectedPlayer;
-		}
-
-		static void SetSelected(Player player)
-		{
-			GetInstance().m_SelectedPlayer = player;
-		}
-
-		static std::unordered_map<uint8_t, Player>& GetPlayers()
-		{
-			return GetInstance().m_Players;
-		}
-
-		static Player GetByRID(uint64_t rid)
-		{
-			return GetInstance().GetByRIDImpl(rid);
-		}
-
-		static Player GetByHostToken(uint64_t token)
-		{
-			return GetInstance().GetByHostTokenImpl(token);
-		}
-
-		static Player GetByMessageId(int id)
-		{
-			return GetInstance().GetByMessageIdImpl(id);
-		}
-
-		static PlayerData& GetPlayerData(uint8_t idx)
-		{
-			return GetInstance().m_PlayerDatas[idx];
-		}
-
-		static Player GetRandom()
-		{
-			auto& players = GetPlayers();
-
-			if (players.empty())
-			{
-				return Player();
-			}
-
-			uint8_t random = static_cast<uint8_t>(rand() % players.size());
-			auto it = std::next(players.begin(), random);
-			return it->second;
-		}
-
+		static void Init() { GetInstance().InitImpl(); }
+		static void Shutdown() { GetInstance().ShutdownImpl(); }
+		static void OnPlayerJoin(CNetGamePlayer* player) { GetInstance().OnPlayerJoinImpl(player); }
+		static void OnPlayerLeave(CNetGamePlayer* player) { GetInstance().OnPlayerLeaveImpl(player); }
+		static Player GetSelected() { return Resolve(GetSelectedIdentity()); }
+		static PlayerIdentity GetSelectedIdentity();
+		static void SetSelected(Player player);
+		static void SetSelected(std::uint8_t slot);
+		static void SetSelected(const PlayerIdentity& identity);
+		static Player Resolve(const PlayerIdentity& identity);
+		// The copied container is safe to iterate across leave/shutdown. Player
+		// remains a non-owning game handle for legacy script-thread callers.
+		static std::unordered_map<std::uint8_t, Player> GetPlayers();
+		static Player GetByRID(std::uint64_t rid);
+		static Player GetByHostToken(std::uint64_t token);
+		static Player GetByMessageId(int id);
+		static std::shared_ptr<PlayerData> GetPlayerData(CNetGamePlayer* player);
+		static Player GetRandom();
+		static PlayerInfoListSnapshot GetInfoSnapshot();
+		static void RequestInfoRefresh();
 	private:
-		static Players& GetInstance()
-		{
-			static Players Instance;
-			return Instance;
-		}
-
+		static Players& GetInstance() { static Players instance; return instance; }
 		void InitImpl();
 		void ShutdownImpl();
-
 		void OnPlayerJoinImpl(CNetGamePlayer* player);
 		void OnPlayerLeaveImpl(CNetGamePlayer* player);
-		Player GetByRIDImpl(uint64_t rid);
-		Player GetByHostTokenImpl(uint64_t token);
-		Player GetByMessageIdImpl(int id);
+		void RefreshInfoImpl();
+		void PublishMembershipLocked();
 	};
 }

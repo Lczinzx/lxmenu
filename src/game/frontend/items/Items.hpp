@@ -118,6 +118,7 @@ namespace YimMenu
 		explicit ConditionalItem(joaat_t bool_cmd_id, std::shared_ptr<UIItem> to_draw, bool negate = false);
 		explicit ConditionalItem(std::function<bool()> condition_fn, std::shared_ptr<UIItem> to_draw, bool negate = false);
 		void Draw() override;
+		std::vector<std::shared_ptr<UIItem>> SearchChildren() const override { return {m_Item}; }
 		bool CanDraw() override;
 
 	private:
@@ -142,6 +143,7 @@ namespace YimMenu
 	public:
 		explicit Group(const std::string& name, int items_per_row = 7);
 		void Draw() override;
+		std::vector<std::shared_ptr<UIItem>> SearchChildren() const override { return m_Items; }
 
 		void AddItem(std::shared_ptr<UIItem>&& item)
 		{
@@ -207,6 +209,7 @@ namespace YimMenu
 	public:
 		explicit TabItem(const std::string& name);
 		void Draw() override;
+		std::vector<std::shared_ptr<UIItem>> SearchChildren() const override { return m_Items; }
 
 		void AddItem(std::shared_ptr<UIItem>&& item)
 		{
@@ -223,6 +226,7 @@ namespace YimMenu
 	public:
 		explicit TabBarItem(const std::string& id);
 		void Draw() override;
+		std::vector<std::shared_ptr<UIItem>> SearchChildren() const override { return {m_Tabs.begin(), m_Tabs.end()}; }
 
 		void AddItem(std::shared_ptr<TabItem>&& tab)
 		{
@@ -239,6 +243,7 @@ namespace YimMenu
 	public:
 		explicit CollapsingHeaderItem(const std::string& name);
 		void Draw() override;
+		std::vector<std::shared_ptr<UIItem>> SearchChildren() const override { return m_Items; }
 
 		void AddItem(std::shared_ptr<UIItem>&& item)
 		{

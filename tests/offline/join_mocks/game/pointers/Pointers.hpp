@@ -12,7 +12,18 @@ struct JoinPointers{
   return true;
  }
  decltype(&Query) GetSessionByGamerHandle=&Query;
- static bool Avatars(rage::rlGetAvatarsContext*,rage::rlGetAvatarsPlayerList*){return false;}
+ static bool Avatars(rage::rlGetAvatarsContext* context,rage::rlGetAvatarsPlayerList*){
+  ++JoinTest::avatarCalls;
+  if(!JoinTest::avatarsAvailable) return false;
+  if(JoinTest::avatarsAsync) {context->m_Status.m_Status=1;JoinTest::avatarContext=context;}
+  else {
+   context->m_Status.m_Status=3;
+   auto* results=static_cast<rage::rlGetAvatarsResults*>(context->m_Result);
+   results->m_NumResults=JoinTest::avatarsSuccess?1:0;
+   results->m_Results[0].m_RockstarId=JoinTest::avatarRid;
+  }
+  return true;
+ }
  decltype(&Avatars) GetAvatars=&Avatars;
 };
 inline JoinPointers Pointers;

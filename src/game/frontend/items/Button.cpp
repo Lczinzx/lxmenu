@@ -9,6 +9,7 @@ namespace YimMenu
 	    m_OnClick(onClick),
 	    m_Size(size)
 	{
+		m_SearchLabel = m_Name;
 	}
 
 	void Button::Draw()

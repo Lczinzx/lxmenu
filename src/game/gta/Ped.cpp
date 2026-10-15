@@ -1,4 +1,5 @@
 #include "Ped.hpp"
+#include "game/backend/LocalTeleport.hpp"
 
 #include "Natives.hpp"
 #include "game/backend/Outfit.hpp"
@@ -188,11 +189,13 @@ namespace YimMenu
 	{
 		ENTITY_ASSERT_VALID();
 		ENTITY_ASSERT_CONTROL();
+		const auto historyEntry = LocalTeleport::Capture(*this, pos);
 
 		if (auto veh = GetVehicle())
 			veh.SetPosition(pos);
 		else
 			SetPosition(pos);
+		LocalTeleport::Commit(historyEntry);
 	}
 
 	void Ped::GiveWeapon(std::uint32_t hash, bool equip)

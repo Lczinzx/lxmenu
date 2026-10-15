@@ -213,5 +213,18 @@ namespace YimMenu::Submenus
 
 		AddCategory(std::move(main));
 		AddCategory(std::move(customteleport));
+
+		auto history = std::make_shared<Category>("Posição e histórico");
+		auto position = std::make_shared<Group>("Coordenadas", 1);
+		position->AddItem(std::make_shared<Vector3CommandItem>("lxtpcoordinates"_J));
+		position->AddItem(std::make_shared<CommandItem>("lxtpcapturecoordinates"_J));
+		position->AddItem(std::make_shared<CommandItem>("lxtpapplycoordinates"_J));
+		auto undo = std::make_shared<Group>("Histórico", 1);
+		undo->AddItem(std::make_shared<CommandItem>("lxtpundo"_J));
+		undo->AddItem(std::make_shared<CommandItem>("lxtprepeat"_J));
+		undo->AddItem(std::make_shared<CommandItem>("lxtpclearhistory"_J));
+		history->AddItem(position);
+		history->AddItem(undo);
+		AddCategory(std::move(history));
 	}
 }

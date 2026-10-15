@@ -11,6 +11,11 @@
 #include <stdexcept>
 #include "core/util/Joaat.hpp"
 #include "../../src/game/gta/Network.cpp"
+namespace YimMenu::Network {bool PrepareNormalFriendsSession(JoinRequest*) {
+ ++JoinTest::prepareCalls;
+ if (auto callback=std::exchange(JoinTest::onPrepare,{}))callback();
+ return JoinTest::prepareSuccess;
+}}
 void check(bool ok,const char* name){if(!ok)throw std::runtime_error(name);std::cout<<"PASS "<<name<<'\n';}
 int main(){
  using namespace YimMenu;using namespace YimMenu::Network;using namespace JoinTest;
@@ -40,4 +45,30 @@ int main(){
  onJoin=[&]{JoinSessionInfo(&b);};JoinSessionInfo(&a);host();host();check(lastTarget==8,"callback consumption does not erase a newer reentrant request");
  onDispatch=[](){LaunchJoinType(JoinType::JOIN_CREW);};JoinSessionInfo(&a);before=joinCalls;host();
  check(mode==JoinType::JOIN_CREW&&joinCalls==before,"reentrant transition dispatch keeps newer join type and cancels older target");
+ JoinSessionInfo(&a);CancelPendingJoinRequests();before=joinCalls;orig=originalCalls;host();
+ check(joinCalls==before&&originalCalls==orig+1,"cancel clears a pending host target and restores original hosting behavior");
+ asyncQuery=true;onYield=[] {CancelPendingJoinRequests();};before=clouds;JoinRockstarId(123);
+ check(clouds==before&&tasks.empty(),"cancelled RID query completes its storage lifetime without initiating a transition");
+ asyncQuery=false;avatarsAsync=true;onYield=[] {LaunchJoinType(JoinType::INVITE_ONLY);};before=clouds;int queried=queryCalls;
+ JoinUsername("old-user",false);
+ check(clouds==before+1&&mode==JoinType::INVITE_ONLY&&queryCalls==queried&&avatarContext==nullptr,"late username lookup cannot override a newer explicit join and finishes its task");
+ onYield=[] {JoinRockstarId(456);};JoinUsername("old-user",false);host();
+ check(lastTarget==456,"late username lookup cannot override a newer RID join");
+ onYield=[] {CancelPendingJoinRequests();};queried=queryCalls;JoinUsername("cancelled-user",false);
+ check(queryCalls==queried&&avatarContext==nullptr,"cancel during username resolution discards the result after safely completing the task");
+ avatarsAsync=false;onPrepare=[] {LaunchJoinType(JoinType::SOLO);};queried=queryCalls;JoinUsername("old-friend",true);
+ check(queryCalls==queried&&mode==JoinType::SOLO,"username preparation cannot override a newer join while restoring settings");
+ prepareSuccess=false;queried=queryCalls;JoinUsername("friend",true);
+ check(queryCalls==queried,"failed normal preparation prevents username session lookup");prepareSuccess=true;
+ avatarRid=271828;JoinUsername("current-user",false);host();
+ check(lastTarget==271828,"ordinary username join still dispatches its resolved target");
+ int prepared=prepareCalls;JoinUsername("current-friend",true);host();
+ check(lastTarget==271828&&prepareCalls==prepared+1,"normal username join prepares settings before its session query");
+ avatarsSuccess=false;warningBefore=warnings;queried=queryCalls;JoinUsername("missing-user",false);
+ check(queryCalls==queried&&warnings==warningBefore+1,"failed username resolution reports once without another session lookup");avatarsSuccess=true;
+ onYield=[] {LaunchJoinType(JoinType::CREW);};avatarsAsync=true;avatarsSuccess=false;warningBefore=warnings;JoinUsername("stale-missing",false);
+ check(warnings==warningBefore,"stale failed username lookup does not report an error for a newer successful intent");avatarsSuccess=true;
+ const auto ticket=BeginJoinRequest();CancelPendingJoinRequests();before=clouds;queried=queryCalls;
+ LaunchJoinTypeForRequest(JoinType::NEW_PUBLIC,ticket);JoinRockstarIdForRequest(123,ticket);
+ check(clouds==before&&queryCalls==queried,"stale continuation tickets cannot dispatch clouds or request session data");
 }

@@ -19,39 +19,30 @@ namespace YimMenu::Submenus
 		ImVec4 Color;
 	};
 
-	static std::vector<Tag> GetPlayerTags(YimMenu::Player player)
+	static std::vector<Tag> GetPlayerTags(const PlayerInfoSnapshot& player)
 	{
 		std::vector<Tag> tags;
 
-		if (player.IsHost())
+		if (player.host)
 			tags.push_back({"ANFITRI\u00c3O", ImGui::Colors::DeepSkyBlue});
 
-		if (player.IsModder())
+		if (player.modder)
 			tags.push_back({"MOD", ImGui::Colors::DeepPink});
 
-		if (player.GetPed() && player.GetPed().IsInvincible())
+		if (player.pedAvailable && player.invincible)
 			tags.push_back({"INVENC\u00cdVEL", ImGui::Colors::Crimson});
-
-		if (player.GetPed() && !player.GetPed().IsVisible() && false) // doesn't really seem to work on GTA
-			tags.push_back({"INVIS\u00cdVEL", ImGui::Colors::MediumPurple});
 
 		return tags;
 	}
 
 	static void DrawPlayerList(bool external = true, float offset = 15.0f)
 	{
-		struct ComparePlayerNames
-		{
-			bool operator()(YimMenu::Player a, YimMenu::Player b) const
-			{
-				std::string nameA = a.GetName();
-				std::string nameB = b.GetName();
-				return nameA < nameB;
-			}
-		};
-
-		std::map<uint8_t, Player, ComparePlayerNames> sortedPlayers(YimMenu::Players::GetPlayers().begin(),
-		    YimMenu::Players::GetPlayers().end());
+		YimMenu::Players::RequestInfoRefresh();
+		const auto sortedPlayers = YimMenu::Players::GetInfoSnapshot();
+		const auto selected = YimMenu::Players::GetSelectedIdentity();
+		const char* selectedName = "Invalid";
+		for (const auto& player : *sortedPlayers)
+			if (player.identity == selected) selectedName = player.name.c_str();
 
 		if (external)
 		{
@@ -61,26 +52,17 @@ namespace YimMenu::Submenus
 			ImGui::Begin("Lista de jogadores", nullptr, ImGuiWindowFlags_NoDecoration);
 
 			BoolCommandItem("spectate"_J).Draw();
-			for (auto& [id, player] : sortedPlayers)
+			for (const auto& player : *sortedPlayers)
 			{
-				std::string display_name = player.GetName();
+				const auto id = player.identity.slot;
+				const auto& display_name = player.name;
 
 				ImGui::PushID(id);
-				if (ImGui::Selectable(display_name.c_str(), (YimMenu::Players::GetSelected() == player)))
+				if (ImGui::Selectable(display_name.c_str(), selected == player.identity))
 				{
-					YimMenu::Players::SetSelected(id);
+					YimMenu::Players::SetSelected(player.identity);
 				}
 				ImGui::PopID();
-
-#if 0
-				if (player.IsModder() && ImGui::IsItemHovered())
-				{
-					ImGui::BeginTooltip();
-					for (auto detection : player.GetData().m_Detections)
-						ImGui::BulletText("%s", g_PlayerDatabase->ConvertDetectionToDescription(detection).c_str());
-					ImGui::EndTooltip();
-				}
-#endif
 
 				auto tags = GetPlayerTags(player);
 
@@ -101,14 +83,16 @@ namespace YimMenu::Submenus
 		}
 		else
 		{
-			if (ImGui::BeginCombo("Jogadores", YimMenu::Players::GetSelected().GetName()))
+			if (ImGui::BeginCombo("Jogadores", selectedName))
 			{
-				for (auto& [id, player] : sortedPlayers)
+				for (const auto& player : *sortedPlayers)
 				{
-					if (ImGui::Selectable(player.GetName(), (YimMenu::Players::GetSelected() == player)))
+					ImGui::PushID(player.identity.slot);
+					if (ImGui::Selectable(player.name.c_str(), selected == player.identity))
 					{
-						YimMenu::Players::SetSelected(id);
+						YimMenu::Players::SetSelected(player.identity);
 					}
+					ImGui::PopID();
 				}
 				ImGui::EndCombo();
 			}

@@ -21,7 +21,15 @@ namespace YimMenu::Features
 			// Record the edge before preparation, because preparation can yield.
 			m_WasOverlayOpen = overlayOpen;
 			if (justOpened)
+			{
+				// Preserve a legitimate menu transition that already started.
+				if (SCRIPT::GET_NUMBER_OF_THREADS_RUNNING_THE_SCRIPT_WITH_THIS_HASH("maintransition"_J) > 0
+				    || STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS()) return;
+				// Home is a new user intent. Old menu lookups/host targets must
+				// not hijack the overlay's normal session selection later.
+				Network::CancelPendingJoinRequests();
 				Network::PrepareNormalFriendsSession();
+			}
 		}
 
 	public:
@@ -33,5 +41,5 @@ namespace YimMenu::Features
 	};
 
 	static HomeSessionPreparation _HomeSessionPreparation{"lxhomeprepare", "Preparar entrada pelo Home",
-	    "Ao abrir o Social Club, desativa busca exclusiva e entrada rápida uma vez. Preferências ficam salvas. Convites continuam pelo GTA. Não corrige heartbeat nem garante permanência online."};
+	    "Ao abrir o Social Club antes da transição, descarta pedidos antigos do menu e desativa busca exclusiva/entrada rápida uma vez. Preserva transições já iniciadas. Convites continuam pelo GTA; não corrige heartbeat nem garante permanência online."};
 }

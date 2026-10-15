@@ -150,16 +150,31 @@ namespace YimMenu
 
 			auto id_hash = GetIdHash(id);
 
-			m_MultiplexedSessions.emplace(id_hash, std::vector<MatchmakingId>{});
+			auto multiplex = std::make_shared<MultiplexedSession>();
+			{
+				std::lock_guard lock(m_MultiplexedMutex);
+				// Preserve an existing active group if the game advertises it again.
+				auto [it, _] = m_MultiplexedSessions.emplace(id_hash, multiplex);
+				multiplex = it->second;
+			}
+			// The game may release its inputs as soon as status reports success.
+			// Every additional task owns its own input snapshot until it completes.
+			auto info_copy = *info;
+			auto attrs_copy = *attrs;
+			const auto additional_count = Features::_MultiplexCount.GetState() - 1;
 			
 			// create the multiplexed sessions
-			for (int i = 0; i < Features::_MultiplexCount.GetState() - 1; i++)
+			for (int i = 0; i < additional_count; i++)
 			{
-				FiberPool::Push([this, num_slots_copy, available_slots_copy, info, attrs, status, id_hash, i] {
+				FiberPool::Push([this, num_slots_copy, available_slots_copy, info_copy, attrs_copy, multiplex, i]() mutable {
+					{
+						std::lock_guard lock(m_MultiplexedMutex);
+						if (!multiplex->m_Active) return;
+					}
 					rage::rlTaskStatus additional_advert_status;
-					MatchmakingId additional_id;
+					MatchmakingId additional_id{};
 
-					if (!BaseHook::Get<Hooks::Matchmaking::MatchmakingAdvertise, DetourHook<decltype(&Hooks::Matchmaking::MatchmakingAdvertise)>>()->Original()(0, num_slots_copy, available_slots_copy, attrs, -1, info, &additional_id, &additional_advert_status))
+					if (!BaseHook::Get<Hooks::Matchmaking::MatchmakingAdvertise, DetourHook<decltype(&Hooks::Matchmaking::MatchmakingAdvertise)>>()->Original()(0, num_slots_copy, available_slots_copy, &attrs_copy, -1, &info_copy, &additional_id, &additional_advert_status))
 					{
 						LOGF(WARNING, "OnAdvertiseImpl(): MatchmakingAdvertise returned false for additional advertisement {}", i);
 						return;
@@ -170,12 +185,21 @@ namespace YimMenu
 
 					if (additional_advert_status.m_Status == 2)
 					{
-						LOGF(WARNING, "OnAdvertiseImpl(): MatchmakingAdvertise failed for the additional advertisement {} with code {}", i, status->m_ErrorCode);
+						LOGF(WARNING, "OnAdvertiseImpl(): MatchmakingAdvertise failed for the additional advertisement {} with code {}", i, additional_advert_status.m_ErrorCode);
 						return;
 					}
 
-					if (auto it = m_MultiplexedSessions.find(id_hash); it != m_MultiplexedSessions.end())
-						it->second.push_back(additional_id);
+					{
+						std::lock_guard lock(m_MultiplexedMutex);
+						if (multiplex->m_Active)
+						{
+							multiplex->m_Advertisements.push_back(additional_id);
+							return;
+						}
+					}
+					// Its host was removed while the asynchronous advertisement ran.
+					// Do not leak the completed result or attach it to a newer host.
+					BaseHook::Get<Hooks::Matchmaking::MatchmakingUnadvertise, DetourHook<decltype(&Hooks::Matchmaking::MatchmakingUnadvertise)>>()->Original()(0, &additional_id, nullptr);
 				});
 			}
 
@@ -190,18 +214,25 @@ namespace YimMenu
 		PatchMatchmakingAttrs(attrs);
 		auto hash = GetIdHash(id);
 
-		// check if the game is trying to update a session we've multiplexed
-		if (auto it = m_MultiplexedSessions.find(hash); it != m_MultiplexedSessions.end())
+		std::shared_ptr<MultiplexedSession> multiplex;
+		std::vector<MatchmakingId> sessions;
 		{
-			for (auto& session : it->second)
+			std::lock_guard lock(m_MultiplexedMutex);
+			if (auto it = m_MultiplexedSessions.find(hash); it != m_MultiplexedSessions.end())
 			{
-				auto num_slots_copy = num_slots;
-				auto available_slots_copy = available_slots;
-				FiberPool::Push([session, num_slots_copy, available_slots_copy, info, attrs]() {
-					auto session_copy = session; // the compiler doesn't like it if I use session directly
-					BaseHook::Get<Hooks::Matchmaking::MatchmakingUpdate, DetourHook<decltype(&Hooks::Matchmaking::MatchmakingUpdate)>>()->Original()(0, &session_copy, num_slots_copy, available_slots_copy, info, attrs, nullptr); // life's too short to check the task result
-				});
+				multiplex = it->second;
+				sessions = multiplex->m_Advertisements;
 			}
+		}
+		for (auto& session : sessions)
+		{
+			FiberPool::Push([this, session, num_slots_copy = num_slots, available_slots_copy = available_slots, info_copy = *info, attrs_copy = *attrs, multiplex]() mutable {
+				{
+					std::lock_guard lock(m_MultiplexedMutex);
+					if (!multiplex->m_Active) return;
+				}
+				BaseHook::Get<Hooks::Matchmaking::MatchmakingUpdate, DetourHook<decltype(&Hooks::Matchmaking::MatchmakingUpdate)>>()->Original()(0, &session, num_slots_copy, available_slots_copy, &info_copy, &attrs_copy, nullptr);
+			});
 		}
 	}
 
@@ -209,32 +240,34 @@ namespace YimMenu
 	{
 		auto hash = GetIdHash(id);
 
-		// 1) destroying host session
-		if (auto it = m_MultiplexedSessions.find(hash); it != m_MultiplexedSessions.end())
+		std::vector<MatchmakingId> sessions;
 		{
-			for (auto& session : it->second)
+			std::lock_guard lock(m_MultiplexedMutex);
+			// Retire the generation before scheduling cleanup, so pending jobs can
+			// never repopulate this group or block a later ordinary unadvertise.
+			if (auto it = m_MultiplexedSessions.find(hash); it != m_MultiplexedSessions.end())
 			{
-				FiberPool::Push([session]() {
-					auto session_copy = session; // the compiler doesn't like it if I use session directly
-					BaseHook::Get<Hooks::Matchmaking::MatchmakingUnadvertise, DetourHook<decltype(&Hooks::Matchmaking::MatchmakingUnadvertise)>>()->Original()(0, &session_copy, nullptr);
-				});
+				it->second->m_Active = false;
+				sessions = std::move(it->second->m_Advertisements);
+				m_MultiplexedSessions.erase(it);
 			}
-
-			return true; // we've destroyed the multiplexed sessions, let the game destroy the main session
-		}
-
-		// or 2) game tries to unadvertise multiplexed sessions every few seconds
-		for (auto& [_, multiplex] : m_MultiplexedSessions)
-		{
-			for (auto& session : multiplex)
+			else
 			{
-				if (GetIdHash(&session) == hash)
+				// Preserve the existing protection for additional advertisements
+				// only while their host is still active.
+				for (auto& [_, multiplex] : m_MultiplexedSessions)
 				{
-					return false; // don't let the game destroy our sessions
+					for (auto& session : multiplex->m_Advertisements)
+						if (GetIdHash(&session) == hash) return false;
 				}
 			}
 		}
-
+		for (auto& session : sessions)
+		{
+			FiberPool::Push([session]() mutable {
+				BaseHook::Get<Hooks::Matchmaking::MatchmakingUnadvertise, DetourHook<decltype(&Hooks::Matchmaking::MatchmakingUnadvertise)>>()->Original()(0, &session, nullptr);
+			});
+		}
 		return true; 
 	}
 

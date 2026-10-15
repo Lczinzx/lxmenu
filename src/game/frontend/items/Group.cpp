@@ -10,6 +10,7 @@ namespace YimMenu
 	    m_Name(name),
 	    m_ItemsPerColumn(items_per_column)
 	{
+		m_SearchLabel = m_Name;
 	}
 
 	void Group::Draw()

@@ -10,7 +10,7 @@
 // Modified for lxmenu, 2026-10-14: prepare normal hosted and joined friends sessions.
 namespace YimMenu::Network
 {
-	bool PrepareNormalFriendsSession()
+	bool PrepareNormalFriendsSession(JoinRequest* request)
 	{
 		if (SCRIPT::GET_NUMBER_OF_THREADS_RUNNING_THE_SCRIPT_WITH_THIS_HASH("maintransition"_J) > 0
 		    || STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS())
@@ -27,6 +27,7 @@ namespace YimMenu::Network
 			return false;
 		}
 
+		if (request) *request = BeginJoinRequest();
 		pool->SetState(false);
 		fastJoin->SetState(false);
 		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
@@ -63,8 +64,9 @@ namespace YimMenu::Network
 			Notifications::Show("Sessão de amigos", "Informe um ID Rockstar válido.", NotificationType::Error);
 			return;
 		}
-		if (PrepareNormalFriendsSession())
-			JoinRockstarId(id);
+		JoinRequest request{};
+		if (PrepareNormalFriendsSession(&request) && IsJoinRequestCurrent(request))
+			JoinRockstarIdForRequest(id, request);
 	}
 }
 
@@ -75,8 +77,9 @@ namespace YimMenu::Features
 		using Command::Command;
 		void OnCall() override
 		{
-			if (Network::PrepareNormalFriendsSession())
-				Network::LaunchJoinType(Network::JoinType::CLOSED_FRIENDS);
+			Network::JoinRequest request{};
+			if (Network::PrepareNormalFriendsSession(&request) && Network::IsJoinRequestCurrent(request))
+				Network::LaunchJoinTypeForRequest(Network::JoinType::CLOSED_FRIENDS, request);
 		}
 	};
 	static NormalFriendsSession _NormalFriendsSession{"lxfriendssession", "Criar sessão normal de amigos",

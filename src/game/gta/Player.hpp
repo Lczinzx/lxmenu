@@ -1,6 +1,7 @@
 #pragma once
 #include "Ped.hpp"
 #include "types/network/netSocketAddress.hpp"
+#include <memory>
 
 class CNetGamePlayer;
 union netAddress;
@@ -63,7 +64,7 @@ namespace YimMenu
 		void SetWantedLevel(int level); // only works for local player for now
 
 		// backend/data store (should be refactored?)
-		PlayerData& GetData();
+		std::shared_ptr<PlayerData> GetData();
 		bool IsModder();
 		// void AddDetection(Detection det);
 

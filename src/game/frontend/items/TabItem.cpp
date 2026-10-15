@@ -5,6 +5,7 @@ namespace YimMenu
 	TabItem::TabItem(const std::string& name) :
 	    m_Name(name)
 	{
+		m_SearchLabel = m_Name;
 	}
 
 	void TabItem::Draw()

@@ -40,7 +40,7 @@ namespace YimMenu
 			(PushArg(params.data(), index, std::forward<Args>(args)), ...);
 			if constexpr (!std::is_same_v<Ret, void>)
 			{
-				Ret returnValue;
+				Ret returnValue{};
 				CallImpl(params, &returnValue, sizeof(returnValue));
 				return returnValue;
 			}

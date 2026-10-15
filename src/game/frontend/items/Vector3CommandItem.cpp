@@ -12,6 +12,7 @@ namespace YimMenu
 	    m_Command(Commands::GetCommand<Vector3Command>(id)),
 	    m_LabelOverride(label_override)
 	{
+		m_SearchCommand = id;
 	}
 
 	void Vector3CommandItem::Draw()

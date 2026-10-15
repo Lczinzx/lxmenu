@@ -4,12 +4,61 @@
 #include "game/gta/Natives.hpp"
 #include "core/frontend/Notifications.hpp"
 #include <fstream>
+#include <mutex>
 #include "core/util/Strings.hpp"
 
 namespace YimMenu
 {
 	namespace Outfit
 	{
+        namespace
+        {
+            struct Snapshot { int handle; std::uint32_t model; OutfitComponents components; OutfitProps props; };
+            std::vector<Snapshot> undo;
+            std::mutex undoMutex;
+        }
+        bool OutfitEditor::HasUndoFor(int handle, std::uint32_t model)
+        {
+            std::lock_guard lock(undoMutex);
+            if (undo.empty()) return false;
+            if (!handle || undo.back().handle != handle || undo.back().model != model) { undo.clear(); return false; }
+            return true;
+        }
+        bool OutfitEditor::CaptureUndoPoint()
+        {
+            auto ped = Self::GetPed();
+            if (!ped) return false;
+            Snapshot snapshot{ped.GetHandle(), ped.GetModel()};
+            snapshot.components.items[0] = {};
+            for (auto& [id, item] : snapshot.components.items)
+            {
+                item.drawable_id = PED::GET_PED_DRAWABLE_VARIATION(snapshot.handle, id);
+                item.texture_id = PED::GET_PED_TEXTURE_VARIATION(snapshot.handle, id);
+                item.palette_var = PED::GET_PED_PALETTE_VARIATION(snapshot.handle, id);
+            }
+            for (auto& [id, item] : snapshot.props.items)
+            {
+                item.drawable_id = PED::GET_PED_PROP_INDEX(snapshot.handle, id, 0);
+                item.texture_id = PED::GET_PED_PROP_TEXTURE_INDEX(snapshot.handle, id);
+            }
+            std::lock_guard lock(undoMutex);
+            if (!undo.empty() && (undo.back().handle != snapshot.handle || undo.back().model != snapshot.model)) undo.clear();
+            if (undo.size() == 20) undo.erase(undo.begin());
+            undo.push_back(std::move(snapshot));
+            return true;
+        }
+        bool OutfitEditor::UndoLastChange()
+        {
+            auto ped = Self::GetPed();
+            std::lock_guard lock(undoMutex);
+            if (undo.empty()) return false;
+            const auto& snapshot = undo.back();
+            if (!ped || snapshot.handle != ped.GetHandle() || snapshot.model != ped.GetModel()) { undo.clear(); return false; }
+            if (!SetSelfOutfit(snapshot.components, snapshot.props, true, false)) return false;
+            undo.pop_back();
+            return true;
+        }
+
 		void OutfitEditor::CheckBoundsDrawable(ComponentData& item, const int lower)
 		{
 			item.drawable_id = std::clamp(item.drawable_id, lower, std::max(lower, item.drawable_id_max));
@@ -20,7 +69,7 @@ namespace YimMenu
 			item.texture_id = std::clamp(item.texture_id, lower, std::max(lower, item.texture_id_max));
 		}
 
-		bool OutfitEditor::SetSelfOutfit(OutfitComponents components, OutfitProps props, bool applyHair)
+		bool OutfitEditor::SetSelfOutfit(OutfitComponents components, OutfitProps props, bool applyHair, bool recordUndo)
 		{
 			auto ped = Self::GetPed();
 			if (!ped) return false;
@@ -41,6 +90,7 @@ namespace YimMenu
 				if (item.texture_id < 0 || item.drawable_id >= PED::GET_NUMBER_OF_PED_PROP_DRAWABLE_VARIATIONS(handle, id)
 				    || item.texture_id >= PED::GET_NUMBER_OF_PED_PROP_TEXTURE_VARIATIONS(handle, id, item.drawable_id)) return false;
 			}
+			if (recordUndo && (!components.items.empty() || !props.items.empty())) CaptureUndoPoint();
 			for (auto t : components.items)
 			{
 				auto item = t.second;

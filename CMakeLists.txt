@@ -10,6 +10,7 @@ include(cmake/imgui.cmake)
 include(cmake/json.cmake)
 include(cmake/minhook.cmake)
 include(cmake/luajit.cmake)
+include(cmake/pugixml.cmake)
 
 # source
 set(SRC_DIR "${PROJECT_SOURCE_DIR}/src")
@@ -48,6 +49,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     imgui
     minhook
     nlohmann_json::nlohmann_json
+    pugixml::static
     dbghelp
 
     # ImGui dependencies

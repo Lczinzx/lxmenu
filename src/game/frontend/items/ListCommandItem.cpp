@@ -10,6 +10,7 @@ namespace YimMenu
 	    m_Command(Commands::GetCommand<ListCommand>(id)),
 	    m_LabelOverride(label_override)
 	{
+		m_SearchCommand = id;
 	}
 
 	void ListCommandItem::Draw()
@@ -21,14 +22,14 @@ namespace YimMenu
 		}
 
 		int current_val = m_Command->GetState();
-		auto& list = m_Command->GetList();
+		const auto list = m_Command->GetList();
         // Recompute from live state/list: scripts and settings can change either.
         m_SelectedItem = "";
         float width = 40.0f;
         for (const auto& item : list)
         {
             if (item.first == current_val) m_SelectedItem = item.second;
-            width = std::max(width, ImGui::CalcTextSize(item.second).x + 40.0f);
+            width = std::max(width, ImGui::CalcTextSize(item.second.c_str()).x + 40.0f);
         }
         m_ItemWidth = static_cast<int>(width);
 
@@ -38,7 +39,7 @@ namespace YimMenu
 			for (auto& el : list)
 			{
 				ImGui::PushID(el.first);
-				if (ImGui::Selectable(el.second, el.first == current_val))
+				if (ImGui::Selectable(el.second.c_str(), el.first == current_val))
 				{
 					current_val = el.first;
 					m_Command->SetState(el.first);

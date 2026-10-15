@@ -10,6 +10,7 @@ namespace YimMenu
 	    m_Command(Commands::GetCommand<BoolCommand>(id)),
 	    m_LabelOverride(label_override)
 	{
+		m_SearchCommand = id;
 	}
 
 	void BoolCommandItem::Draw()

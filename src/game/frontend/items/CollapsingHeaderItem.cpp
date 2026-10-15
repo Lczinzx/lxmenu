@@ -5,6 +5,7 @@ namespace YimMenu
 	CollapsingHeaderItem::CollapsingHeaderItem(const std::string& name) :
 	    m_Name(name)
 	{
+		m_SearchLabel = m_Name;
 	}
 
 	void CollapsingHeaderItem::Draw()

@@ -11,6 +11,7 @@ namespace YimMenu::Features
 		{2, "Moderno (vertical)"},
 	    {3, "Moderno (modular)"},
 		{4, "lxmenu"},
+		{5, "lxmenu compacto"},
 	};
 
 	// Expose as global reference so other code can use it
@@ -66,6 +67,9 @@ namespace YimMenu
 			break;
 		case UITheme::LXMenu:
 			RenderLXMenuTheme();
+			break;
+		case UITheme::LXCompact:
+			RenderLXCompactTheme();
 			break;
 		default:
 			RenderClassicTheme(); // Default theme

@@ -21,7 +21,7 @@ namespace YimMenu
 		auto thread = Scripts::FindScriptThread(m_Script);
 		auto program = Scripts::FindScriptProgram(m_Script);
 
-		if (!thread || !program)
+		if (!thread || !program || !thread->m_Stack)
 			return false;
 
 		if (!m_Pc)
@@ -41,8 +41,19 @@ namespace YimMenu
 		}
 
 		auto tlsCtx = rage::tlsContext::Get();
+		if (!tlsCtx) return false;
 		auto stack = (std::uint64_t*)thread->m_Stack;
-		auto ogThread = tlsCtx->m_CurrentScriptThread;
+		struct RestoreContext
+		{
+			rage::tlsContext* tls;
+			rage::scrThread* thread;
+			bool active;
+			~RestoreContext()
+			{
+				tls->m_CurrentScriptThread = thread;
+				tls->m_ScriptThreadActive = active;
+			}
+		} restore{tlsCtx, tlsCtx->m_CurrentScriptThread, tlsCtx->m_ScriptThreadActive};
 		tlsCtx->m_CurrentScriptThread = thread;
 		tlsCtx->m_ScriptThreadActive = true;
 		rage::scrThread::Context ctx = thread->m_Context;
@@ -56,9 +67,6 @@ namespace YimMenu
 		ctx.m_State = rage::scrThread::State::IDLE;
 
 		Pointers.ScriptVM(stack, Pointers.ScriptGlobals, program, &ctx);
-
-		tlsCtx->m_CurrentScriptThread = ogThread;
-		tlsCtx->m_ScriptThreadActive = ogThread != nullptr;
 
 		if (returnValue)
 			std::memcpy(returnValue, stack + topStack, returnSize);

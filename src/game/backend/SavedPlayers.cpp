@@ -1,4 +1,5 @@
 #include "SavedPlayers.hpp"
+#include "SavedPlayersFetchScope.hpp"
 #include "core/backend/ScriptMgr.hpp"
 #include "core/commands/BoolCommand.hpp"
 #include "core/commands/Command.hpp"
@@ -48,6 +49,7 @@ namespace YimMenu
 	}
 
 	SavedPlayers::SavedPlayers() :
+	    m_FetchingPlayerInfo(false),
 	    m_PlayersFile(FileMgr::GetProjectFile("./saved_players.json").Path())
 	{
 		LoadImpl();
@@ -140,7 +142,8 @@ namespace YimMenu
 
 	void SavedPlayers::FetchPlayerInfoImpl(bool tracked_only)
 	{
-		if (m_FetchingPlayerInfo)
+		SavedPlayersFetchScope fetching(m_FetchingPlayerInfo);
+		if (!fetching)
 			return;
 
 		if (!Pointers.GetPresenceAttributes)
@@ -148,8 +151,6 @@ namespace YimMenu
 			LOG(WARNING) << "Socialclub.dll not loaded, cannot fetch player info";
 			return;
 		}
-
-		m_FetchingPlayerInfo = true;
 
 		std::vector<std::vector<rage::rlScGamerHandle>> player_buckets;
 		int current_bucket_idx = 0;
@@ -244,7 +245,6 @@ namespace YimMenu
 				LOG(WARNING) << "Failed to start get presence attributes task";
 			}
 
-			m_FetchingPlayerInfo = false;
 		}
 	}
 
@@ -353,7 +353,7 @@ namespace YimMenu
 	{
 		if (auto data = GetPlayerData(player.GetRID()))
 		{
-			player.GetData().m_IsModder = data->m_IsModder;
+			player.GetData()->m_IsModder = data->m_IsModder;
 			if (data->m_Name != player.GetName())
 			{
 				data->m_Name = player.GetName();

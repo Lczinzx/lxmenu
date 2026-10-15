@@ -16,7 +16,7 @@ namespace YimMenu::Hooks
 		FreemodeStateKick(Player player, void* array) :
 			m_Enabled(), m_LastState()
 		{
-			if (player.GetData().m_RunFreemodeStateKick && array == GSBD::Get())
+			if (player.GetData()->m_RunFreemodeStateKick && array == GSBD::Get())
 			{
 				m_Enabled = true;
 				m_LastState = GSBD::Get()->FreemodeState;

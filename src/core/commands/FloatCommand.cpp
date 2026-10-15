@@ -10,11 +10,12 @@ namespace YimMenu
 
 	void FloatCommand::SaveState(nlohmann::json& value)
 	{
-		value = m_State;
+		value = GetState();
 	}
 
 	void FloatCommand::LoadState(nlohmann::json& value)
 	{
+		std::lock_guard lock(m_StateMutex);
 		if (value.is_number())
 			if (const auto state = ReadCommandFloat(value.get<double>(), m_Min, m_Max))
 				m_State = *state;
@@ -30,14 +31,18 @@ namespace YimMenu
 
 	float FloatCommand::GetState()
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_State;
 	}
 
 	void FloatCommand::SetState(float state)
 	{
-		const auto normalized = ReadCommandFloat(state, m_Min, m_Max);
-		if (!normalized) return;
-		m_State = *normalized;
+		{
+			std::lock_guard lock(m_StateMutex);
+			const auto normalized = ReadCommandFloat(state, m_Min, m_Max);
+			if (!normalized) return;
+			m_State = *normalized;
+		}
 		FiberPool::Push(GuardCallback([this] {
 			OnChange();
 		}));
@@ -46,11 +51,13 @@ namespace YimMenu
 
 	std::optional<float> FloatCommand::GetMinimum()
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_Min;
 	}
 
 	std::optional<float> FloatCommand::GetMaximum()
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_Max;
 	}
 }

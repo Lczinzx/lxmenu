@@ -18,17 +18,21 @@ namespace YimMenu
 
 	void ColorCommand::SaveState(nlohmann::json& value)
 	{
+		const auto state = GetState();
 		value = nlohmann::json::object();
-		value["r"] = m_State.x;
-		value["g"] = m_State.y;
-		value["b"] = m_State.z;
-		value["a"] = m_State.w;
+		value["r"] = state.x;
+		value["g"] = state.y;
+		value["b"] = state.z;
+		value["a"] = state.w;
 	}
 
 	void ColorCommand::LoadState(nlohmann::json& value)
 	{
 		if (const auto decoded = ReadCommandComponents<4>(value, {"r", "g", "b", "a"}, true))
+		{
+			std::lock_guard lock(m_StateMutex);
 			m_State = {(*decoded)[0], (*decoded)[1], (*decoded)[2], (*decoded)[3]};
+		}
 	}
 
 	ColorCommand::ColorCommand(std::string name, std::string label, std::string description, ImVec4 color) :
@@ -39,19 +43,21 @@ namespace YimMenu
 
 	ImVec4 ColorCommand::GetState()
 	{
+		std::lock_guard lock(m_StateMutex);
 		return m_State;
 	}
 
 	void ColorCommand::SetState(ImVec4 state)
 	{
 		if (!std::isfinite(state.x) || !std::isfinite(state.y) || !std::isfinite(state.z) || !std::isfinite(state.w)) return;
-		if (!AreColorsEqual(m_State, state))
 		{
+			std::lock_guard lock(m_StateMutex);
+			if (AreColorsEqual(m_State, state)) return;
 			m_State = state;
-			FiberPool::Push(GuardCallback([this] {
-				OnChange();
-			}));
-			MarkDirty();
 		}
+		FiberPool::Push(GuardCallback([this] {
+			OnChange();
+		}));
+		MarkDirty();
 	}
 }
