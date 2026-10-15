@@ -66,13 +66,15 @@ jobs:
           $notes = @"
           Versão experimental do lxmenu para GTA V Online Enhanced em Windows x64.
 
-          Corrigidos campos de coordenadas/cores com configuração inválida ou aplicação parcial, callbacks pendentes de comandos removidos, rótulos e callbacks de botões e ações do editor de trajes que podiam executar em ordem inversa. Corrigidas também a cópia delimitada de nomes de conta e a condição do aviso de jogador online.
+          Corrigidos dois problemas de estado nas entradas de sessão:
+          - Região de busca compartilhada entre opções: mantém o efeito da opção ainda ativa e restaura a região original quando ambas são desligadas, independentemente da ordem de uso.
+          - Alvo antigo de entrada: uma solicitação nova cancela o alvo anterior e respostas atrasadas por ID não substituem a escolha mais recente. Falhas de despacho descartam o alvo pendente; o fallback original é preservado.
 
-          Diagnóstico passivo em Rede > Sessão > Entrar: Registrar diagnóstico de sessão. Linhas [lxmenu session] no cout.log registram estados e quantidade de jogadores. O preparo normal aborta se as opções mudarem durante a espera. A entrada pelo Home continua observando a abertura do Social Club, preservando convites e seleção pelo GTA.
+          Controles, IDs, trajes, campos de valores e preferências existentes foram preservados. O preparo pelo Home continua mantendo convites e seleção pelo GTA; uma preferência independente de simulação de região continua ativa até ser desligada pelo usuário.
 
-          Verificação: compilação x64 e $checks verificações offline aprovadas, incluindo clique real no ImGui e regressões de campos, filas e comandos removidos. Chamadas GTA são simuladas; o jogo não foi aberto. Não certifica funcionamento total, efeitos ou salvamento online.
+          Verificação: compilação x64 e $checks verificações offline aprovadas, incluindo regressões contra a build-8, 648 combinações de região/ordem, consultas atrasadas, clique ImGui, trajes e valores. Chamadas GTA são simuladas; o jogo não foi aberto. Não certifica funcionamento total, efeitos ou salvamento online.
 
-          Quedas em públicas e sessões de amigos continuam sem solução comprovada. Nenhuma alteração de anticheat ou autenticação de heartbeat nesta versão. Dinheiro para terceiros permanece experimental, sem crédito confirmado; RP para terceiros não está implementado.
+          O aviso de NAT Strict continua exigindo teste no jogo: as duas falhas de código foram corrigidas, mas não há prova de que sejam a causa do aviso observado. O alerta não foi ocultado nem o tipo de NAT alterado. Quedas de sessão continuam sem solução comprovada. Dinheiro para terceiros permanece experimental, sem crédito confirmado; RP para terceiros não está implementado.
 
           Código-fonte correspondente: $env:GITHUB_SHA
           Arquivos: lxmenu.dll, SHA256SUMS.txt. Consulte README e docs/STATUS.md.

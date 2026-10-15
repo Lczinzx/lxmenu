@@ -16,13 +16,13 @@ namespace YimMenu
 	{
 	}
 
-	void ScriptFunction::CallImpl(const std::vector<uint64_t>& args, void* returnValue, std::uint32_t returnSize)
+	bool ScriptFunction::CallImpl(const std::vector<uint64_t>& args, void* returnValue, std::uint32_t returnSize)
 	{
 		auto thread = Scripts::FindScriptThread(m_Script);
 		auto program = Scripts::FindScriptProgram(m_Script);
 
 		if (!thread || !program)
-			return;
+			return false;
 
 		if (!m_Pc)
 		{
@@ -37,7 +37,7 @@ namespace YimMenu
 			}
 
 			if (!m_Pc) // if still not valid
-				return;
+				return false;
 		}
 
 		auto tlsCtx = rage::tlsContext::Get();
@@ -62,5 +62,6 @@ namespace YimMenu
 
 		if (returnValue)
 			std::memcpy(returnValue, stack + topStack, returnSize);
+		return true;
 	}
 }

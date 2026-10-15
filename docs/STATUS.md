@@ -54,3 +54,11 @@ A revisão offline foi concluída e a publicação experimental foi autorizada. 
 Corrigidos carregamento parcial de coordenadas/cores inválidas, ordem de atualização antes do callback, cópia delimitada de nomes de conta, callbacks pendentes de comandos removidos, ações invertidas no editor de trajes, duração dos rótulos/callbacks de botões e uma condição impossível no aviso de jogador online. A proteção de callbacks pendentes não sincroniza destruição concorrente com callbacks já em execução.
 
 Permanência em públicas e sessões de amigos, efeitos das funções no jogo e compatibilidade com a versão instalada continuam exigindo validação no GTA. Nenhuma aprovação offline representa certificação de funcionamento total.
+
+## Região de busca e entradas pendentes
+
+As opções de sessões compatíveis e simulação de região passam a compartilhar a captura da região original. Cada opção mantém suas escritas habituais; ao desativar uma, a outra opção ativa continua valendo. Quando ambas estão desativadas, a região original é restaurada independentemente da ordem de ativação. O preparo pelo Home preserva a preferência independente de simulação de região.
+
+Uma solicitação nova de entrada cancela o alvo específico anterior. Respostas atrasadas de consultas por ID não substituem a escolha mais recente; a consulta assíncrona termina antes de liberar seus dados. O alvo é consumido uma única vez, com o fallback original preservado. Falhas ao despachar a transição ou acessar o global de entrada descartam o alvo pendente e exibem um aviso. Pedidos por ID durante outra transição são rejeitados sem cancelar o alvo válido em andamento.
+
+Os testes reproduzem os defeitos na build-8 e verificam as correções, incluindo 648 combinações de região/ordem e os caminhos existentes de entrada e chamadas de script. Essas correções tratam falhas de estado identificadas no código. A relação delas com o aviso de NAT Strict observado pelo usuário continua sem comprovação no GTA; o alerta não foi ocultado nem o tipo de NAT alterado.

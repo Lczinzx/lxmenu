@@ -1,6 +1,7 @@
 #include "core/commands/LoopedCommand.hpp"
 #include "core/commands/ListCommand.hpp"
 #include "game/pointers/Pointers.hpp"
+#include "game/backend/MatchmakingRegionState.hpp"
 
 namespace YimMenu::Features
 {
@@ -22,21 +23,19 @@ namespace YimMenu::Features
 	{
 		using LoopedCommand::LoopedCommand;
 
-		int m_OldRegion;
-
 		virtual void OnEnable() override
 		{
-			m_OldRegion = *Pointers.RegionCode;
+			g_MatchmakingRegionState.Begin(MatchmakingRegionState::Owner::SelectedRegion, *Pointers.RegionCode);
 		}
 
 		virtual void OnTick() override
 		{
-			*Pointers.RegionCode = _SpoofedRegion.GetState();
+			g_MatchmakingRegionState.Write(MatchmakingRegionState::Owner::SelectedRegion, _SpoofedRegion.GetState(), *Pointers.RegionCode);
 		}
 
 		virtual void OnDisable() override
 		{
-			*Pointers.RegionCode = m_OldRegion;
+			g_MatchmakingRegionState.End(MatchmakingRegionState::Owner::SelectedRegion, *Pointers.RegionCode);
 		}
 	};
 

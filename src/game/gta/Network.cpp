@@ -1,5 +1,6 @@
 #include "Network.hpp"
 #include "AccountName.hpp"
+#include <utility>
 #include "core/backend/ScriptMgr.hpp"
 #include "core/frontend/Notifications.hpp"
 #include "game/backend/NativeHooks.hpp"
@@ -17,53 +18,90 @@
 
 namespace YimMenu::Network
 {
-	void LaunchJoinType(JoinType to_launch)
+	namespace
 	{
-		static ScriptFunction sendToClouds("shop_controller"_J, ScriptPointer("SendToClouds", "2D 00 02 00 00 72 5D ? ? ? 72"));
-		static ScriptGlobal join_type_global(1575048);
+		std::optional<rage::rlSessionInfo> s_SessionToJoin;
+		std::uint64_t s_JoinRequest = 0;
 
-		sendToClouds.Call<void>();
-		*join_type_global.As<JoinType*>() = to_launch;
-	}
+		std::uint64_t NewJoinRequest()
+		{
+			s_SessionToJoin.reset();
+			return ++s_JoinRequest;
+		}
 
-	void JoinSessionInfo(rage::rlSessionInfo* info)
-	{
-		static std::optional<rage::rlSessionInfo> session_to_join;
-		static bool ensure_native_hook_initialized = ([] {
-			NativeHooks::AddHook("maintransition"_J, NativeIndex::NETWORK_SESSION_HOST, [](rage::scrNativeCallContext* ctx) {
-				if (session_to_join)
-				{
-					if (!Pointers.JoinSessionByInfo(*Pointers.NetworkSession, &*session_to_join, 1, 1 | 2, nullptr, 0))
+		void ShowTransitionFailure()
+		{
+			Notifications::Show("Entrada na sessão", "Não foi possível iniciar a transição. Aguarde o jogo carregar e tente novamente.", NotificationType::Error);
+		}
+
+		bool RequestJoinType(JoinType to_launch, std::uint64_t request)
+		{
+			static ScriptFunction sendToClouds("shop_controller"_J, ScriptPointer("SendToClouds", "2D 00 02 00 00 72 5D ? ? ? 72"));
+			static ScriptGlobal join_type_global(1575048);
+
+			if (request != s_JoinRequest || !sendToClouds.TryCall()) return false;
+			if (request != s_JoinRequest || !join_type_global.CanAccess()) return false;
+			*join_type_global.As<JoinType*>() = to_launch;
+			return true;
+		}
+
+		bool CanStartSpecificJoin()
+		{
+			if (SCRIPT::GET_NUMBER_OF_THREADS_RUNNING_THE_SCRIPT_WITH_THIS_HASH("maintransition"_J) > 0 || STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS())
+			{
+				Notifications::Show("Entrada na sess\u00e3o", "J\u00e1 existe uma transi\u00e7\u00e3o em andamento", NotificationType::Error);
+				return false;
+			}
+			return true;
+		}
+
+		void QueueSpecificJoin(const rage::rlSessionInfo& info, std::uint64_t request)
+		{
+			static const bool hook_initialized = [] {
+				NativeHooks::AddHook("maintransition"_J, NativeIndex::NETWORK_SESSION_HOST, [](rage::scrNativeCallContext* ctx) {
+					// Consume first: an old callback must not erase a newer request.
+					auto target = std::exchange(s_SessionToJoin, std::nullopt);
+					if (!target)
+					{
+						NativeInvoker::GetNativeHandler(NativeIndex::NETWORK_SESSION_HOST)(ctx);
+						return;
+					}
+					if (!Pointers.JoinSessionByInfo(*Pointers.NetworkSession, &*target, 1, 1 | 2, nullptr, 0))
 					{
 						Notifications::Show("Entrada na sess\u00e3o", "N\u00e3o foi poss\u00edvel entrar na sess\u00e3o", NotificationType::Error);
 						NativeInvoker::GetNativeHandler(NativeIndex::NETWORK_SESSION_HOST)(ctx);
 					}
-					else
-					{
-						ctx->SetReturnValue(TRUE);
-					}
-					session_to_join = std::nullopt;
-				}
-				else
-				{
-					NativeInvoker::GetNativeHandler(NativeIndex::NETWORK_SESSION_HOST)(ctx);
-				}
-			});
-			return true;
-		})();
+					else ctx->SetReturnValue(TRUE);
+				});
+				return true;
+			}();
 
-		if (SCRIPT::GET_NUMBER_OF_THREADS_RUNNING_THE_SCRIPT_WITH_THIS_HASH("maintransition"_J) > 0 || STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS())
-		{
-			Notifications::Show("Entrada na sess\u00e3o", "J\u00e1 existe uma transi\u00e7\u00e3o em andamento", NotificationType::Error);
-			return;
+			s_SessionToJoin = info;
+			if (!RequestJoinType(JoinType::NEW_PUBLIC, request) && request == s_JoinRequest)
+			{
+				s_SessionToJoin.reset();
+				ShowTransitionFailure();
+			}
 		}
+	}
 
-		session_to_join = *info;
-		LaunchJoinType(JoinType::NEW_PUBLIC);
+	void LaunchJoinType(JoinType to_launch)
+	{
+		const auto request = NewJoinRequest();
+		if (!RequestJoinType(to_launch, request) && request == s_JoinRequest)
+			ShowTransitionFailure();
+	}
+
+	void JoinSessionInfo(rage::rlSessionInfo* info)
+	{
+		if (!info || !CanStartSpecificJoin()) return;
+		QueueSpecificJoin(*info, NewJoinRequest());
 	}
 
 	void JoinRockstarId(std::uint64_t id)
 	{
+		if (!CanStartSpecificJoin()) return;
+		const auto request = NewJoinRequest();
 		rage::rlSessionByGamerTaskResult result{};
 		rage::rlTaskStatus status{};
 		rage::rlGamerHandle handle(id);
@@ -74,9 +112,12 @@ namespace YimMenu::Network
 			while (status.m_Status == 1)
 				ScriptMgr::Yield();
 
+			// Finish the asynchronous task before releasing its stack storage, even
+			// when a later request has superseded it. Ignore only its stale result.
+			if (request != s_JoinRequest) return;
 			if (status.m_Status == 3 && success)
 			{
-				JoinSessionInfo(&result.m_SessionInfo);
+				if (CanStartSpecificJoin()) QueueSpecificJoin(result.m_SessionInfo, request);
 			}
 			else
 			{

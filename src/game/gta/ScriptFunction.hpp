@@ -16,10 +16,21 @@ namespace YimMenu
 			*reinterpret_cast<std::remove_cv_t<std::remove_reference_t<Arg>>*>(reinterpret_cast<std::uint64_t*>(stack) + (stackPtr++)) = std::forward<Arg>(value);
 		}
 
-		void CallImpl(const std::vector<uint64_t>& args, void* returnValue = 0, std::uint32_t returnSize = 0);
+		bool CallImpl(const std::vector<uint64_t>& args, void* returnValue = 0, std::uint32_t returnSize = 0);
 
 	public:
 		ScriptFunction(const joaat_t script, ScriptPointer ptr);
+
+		// Reports whether the function was dispatched; it does not confirm a
+		// successful game action or that a session transition has completed.
+		template<typename... Args>
+		bool TryCall(Args... args)
+		{
+			std::uint32_t index{};
+			std::vector<std::uint64_t> params(sizeof...(Args));
+			(PushArg(params.data(), index, std::forward<Args>(args)), ...);
+			return CallImpl(params);
+		}
 
 		template<typename Ret, typename... Args>
 		Ret Call(Args... args)

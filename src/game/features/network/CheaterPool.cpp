@@ -2,6 +2,7 @@
 #include "core/hooking/DetourHook.hpp"
 #include "game/hooks/Hooks.hpp"
 #include "game/pointers/Pointers.hpp"
+#include "game/backend/MatchmakingRegionState.hpp"
 
 namespace YimMenu::Features
 {
@@ -9,25 +10,23 @@ namespace YimMenu::Features
 	{
 		using LoopedCommand::LoopedCommand;
 
-		int m_OldRegion;
-
 		virtual void OnEnable() override
 		{
 			Pointers.SetJoinRequestPoolTypePatch->Apply();
 			Pointers.HandleJoinRequestIgnorePoolPatch->Apply();
-			m_OldRegion = *Pointers.RegionCode;
+			g_MatchmakingRegionState.Begin(MatchmakingRegionState::Owner::CompatiblePool, *Pointers.RegionCode);
 		}
 
 		virtual void OnTick() override
 		{
-			*Pointers.RegionCode = 0; // put everyone in the same region for easier matchmaking
+			g_MatchmakingRegionState.Write(MatchmakingRegionState::Owner::CompatiblePool, 0, *Pointers.RegionCode);
 		}
 
 		virtual void OnDisable() override
 		{
 			Pointers.SetJoinRequestPoolTypePatch->Restore();
 			Pointers.HandleJoinRequestIgnorePoolPatch->Restore();
-			*Pointers.RegionCode = m_OldRegion;
+			g_MatchmakingRegionState.End(MatchmakingRegionState::Owner::CompatiblePool, *Pointers.RegionCode);
 		}
 	};
 
