@@ -12,6 +12,12 @@ names += ['local_teleport_test']
 names += ['survival_plan_test', 'survival_command_test', 'local_map_plan_test']
 names += ['players_registry_test', 'player_info_snapshot_test']
 names += ['saved_player_ui_test']
+names += ['saved_player_store_test', 'presence_snapshot_test']
+names += ['fast_join_test']
+names += ['vehicle_performance_plan_test', 'vehicle_performance_command_test']
+names += ['script_data_test']
+names += ['rank_plan_test', 'rank_editor_test']
+names += ['random_events_test']
 results = []
 for name in names:
     run = subprocess.run([str(folder / (name + '.exe'))], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)

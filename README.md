@@ -7,8 +7,12 @@ Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface 
 ## Recursos
 
 - Interface própria, navegação por abas e categorias e tradução em português.
+- Central com busca, favoritos, recentes, perfis de opções e backups.
 - Editor de trajes: salvar/carregar arquivos, peças, texturas e cabelo opcional.
 - Atributos: resistência, força, capacidade pulmonar, direção, pilotagem, tiro e furtividade em 100, juntos ou individualmente.
+- Nível específico do personagem local: campo de 1 a 8000 com conversão para RP, identificação do personagem ativo e confirmação do pedido pela nativa. Efeito e persistência no GTA ainda precisam de teste.
+- Torque do veículo configurável de 20% a 180%, desativado por padrão, com opção de aplicar somente ao acelerar.
+- Jogadores salvos com busca por nome/ID, filtros online/acompanhados e ordenação por estado.
 - Funções preservadas da base: veículos, teletransporte, inventário, personagem e scripts.
 - Correções em cache, limites numéricos, listas, IDs de controles e seleção de jogadores.
 - Restauração serializada de opções para evitar callbacks fora de ordem.

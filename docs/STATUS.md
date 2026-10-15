@@ -2,15 +2,18 @@
 
 O alvo é **GTA V Online Enhanced em Windows x64**. Esta é uma versão personalizada independente.
 
-## Expansão experimental build-11
+## Expansão experimental build-12
 
-As expansões locais 1 a 4 estão reunidas nesta versão. A compilação x64 e 797 verificações offline em 46 executáveis passaram; chamadas GTA são simuladas. Veja as [novidades, correções e pendências](RELEASE_NOTES.md). O aviso de NAT e as quedas relatados na build-10 continuam sem solução comprovada no jogo; não interpretar a publicação como certificação de estabilidade online.
+Esta versão acrescenta nível específico local, torque configurável, filtros de jogadores salvos e correções no banco de presença, no bytecode, na recarga de scripts e nos eventos. Compilação x64 e 1.045 verificações offline em 55 executáveis passaram; chamadas GTA são simuladas. Veja as [notas da versão](RELEASE_NOTES.md). O aviso de NAT e as quedas relatados na build-10 continuam sem solução comprovada no jogo. Veja também o [mapa das funções e limites](FEATURES.md).
 
 | Área | Estado |
 | --- | --- |
 | Interface em português e tema vermelho/preto | Compilados; prévia testada |
 | Editor de trajes e campos numéricos | Correções cobertas por testes offline |
 | Sete atributos do personagem em 100 | Comandos implementados; efeitos e persistência no GTA pendentes de teste |
+| Nível específico local de 1 a 8000 | Pedido único com personagem/conta/sessão capturados; cálculo e despacho testados offline; efeito no Enhanced e persistência não confirmados |
+| Torque de 20% a 180% | Por quadro, desativado por padrão; motorista, motor e controle local verificados; física real no GTA não certificada |
+| Jogadores salvos | Busca/filtros/ordenação, cópias e gerações; presença e persistência cobertas por testes offline |
 | Sessões com usuários compatíveis | Opção disponível; desativada por padrão em instalações novas |
 | Preparar entrada pelo Home/Social Club | Observação do overlay implementada e testada offline; funcionamento dentro do GTA pendente |
 | Sessões convencionais protegidas | Queda por heartbeat continua sendo uma limitação documentada da base |

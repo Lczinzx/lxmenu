@@ -40,8 +40,10 @@ namespace YimMenu::Features
 		{
 			if (SCRIPT::GET_HASH_OF_THIS_SCRIPT_NAME() == "freemode"_J)
 			{
-				GSBD::Get()->FreemodeState = eFreemodeState::RUNNING;
-				GSBD::Get()->CayoPericoStrandedAnimalChoice = 1; // unbrick cayo just in case if the script host never responds
+				auto state = GSBD::Get();
+				if (!state) return ctx->SetReturnValue(NETWORK::NETWORK_HAS_RECEIVED_HOST_BROADCAST_DATA());
+				state->FreemodeState = eFreemodeState::RUNNING;
+				state->CayoPericoStrandedAnimalChoice = 1; // unbrick cayo just in case if the script host never responds
 			}
 			return ctx->SetReturnValue(TRUE);
 		}

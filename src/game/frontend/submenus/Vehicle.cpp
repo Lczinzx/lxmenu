@@ -4,6 +4,7 @@
 #include "Vehicle/VehicleEditor.hpp"
 #include "Vehicle/SavedVehicles.hpp"
 #include "Vehicle/VehicleTools.hpp"
+#include "Vehicle/Performance.hpp"
 
 namespace YimMenu::Submenus
 {
@@ -47,5 +48,6 @@ namespace YimMenu::Submenus
 		AddCategory(BuildVehicleEditorMenu());
 		AddCategory(BuildSavedVehiclesMenu());
 		AddCategory(BuildVehicleToolsMenu());
+		AddCategory(BuildVehiclePerformanceMenu());
 	}
 }

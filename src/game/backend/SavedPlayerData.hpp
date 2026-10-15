@@ -29,12 +29,12 @@ namespace YimMenu
 			SHOOTING_RANGE
 		};
 
-		GameState m_GameState;
-		bool m_HostOfSession;
-		bool m_Spectating;
-		bool m_InTransition;
-		bool m_HostOfTransition;
-		MissionType m_MissionType;
+		GameState m_GameState = GameState::INVALID;
+		bool m_HostOfSession = false;
+		bool m_Spectating = false;
+		bool m_InTransition = false;
+		bool m_HostOfTransition = false;
+		MissionType m_MissionType = MissionType::NONE;
 		std::optional<std::string> m_MissionName;
 		std::string m_MissionId;
 

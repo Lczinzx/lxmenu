@@ -34,14 +34,14 @@ namespace YimMenu
 
 	SimplePattern::SimplePattern(std::string_view ida_sig)
 	{
-		const auto size_minus_one = ida_sig.size() - 1;
-		m_Bytes.reserve(size_minus_one / 2);
-		for (size_t i = 0; i < size_minus_one; ++i)
+		m_Bytes.reserve(ida_sig.size() / 2);
+		for (size_t i = 0; i < ida_sig.size(); ++i)
 		{
 			if (ida_sig[i] == ' ')
 				continue;
 			if (ida_sig[i] != '?')
 			{
+				if (i + 1 >= ida_sig.size()) break;
 				auto c1 = ToHex(ida_sig[i]);
 				auto c2 = ToHex(ida_sig[i + 1]);
 				if (c1 && c2)
@@ -53,7 +53,7 @@ namespace YimMenu
 			else
 			{
 				m_Bytes.push_back({});
-				if (ida_sig[i + 1] == '?')
+				if (i + 1 < ida_sig.size() && ida_sig[i + 1] == '?')
 					i++;
 			}
 		}

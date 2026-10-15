@@ -1,5 +1,7 @@
 #include "SavedPlayers.hpp"
 #include "SavedPlayersFetchScope.hpp"
+#include "PresenceSnapshot.hpp"
+#include "core/settings/JsonArchive.hpp"
 #include "core/backend/ScriptMgr.hpp"
 #include "core/commands/BoolCommand.hpp"
 #include "core/commands/Command.hpp"
@@ -158,7 +160,8 @@ namespace YimMenu
 		if (!tracked_only)
 			player_buckets.reserve(1 + (current_bucket_idx / PLAYERS_PER_BUCKET));
 
-		for (auto& player : m_SavedPlayers)
+		const auto players = m_Store.Snapshot();
+		for (const auto& player : players)
 		{
 			if (!tracked_only || player.second.m_TrackPlayer)
 			{
@@ -209,33 +212,12 @@ namespace YimMenu
 				{
 					for (int i = 0; i < bucket.size(); i++)
 					{
-						auto player = GetPlayerData(bucket[i].m_RockstarId);
+						const auto id = bucket[i].m_RockstarId;
+                        const auto token = players.at(id).generation;
+                        const auto data = DecodePresence(contexts[i]);
+                        if (auto previous = m_Store.UpdateFetched(id, token, data))
+                            UpdateFetchedData(*previous, data); // Notifications outside the store lock.
 
-						if (!player)
-							continue;
-
-						auto& context = contexts[i];
-
-						FetchedPlayerData data;
-						data.m_GameState = static_cast<FetchedPlayerData::GameState>(context[0].m_Value.m_IntValue);
-						data.m_Spectating = context[2].m_Value.m_IntValue;
-						data.m_HostOfSession = context[3].m_Value.m_IntValue;
-						data.m_HostOfTransition = context[5].m_Value.m_IntValue;
-						data.m_MissionType = static_cast<FetchedPlayerData::MissionType>(context[8].m_Value.m_IntValue);
-						data.m_MissionId = context[6].m_Value.m_StringValue;
-
-						if (auto mission_name = context[6].m_Value.m_StringValue; mission_name && mission_name[0])
-							data.m_MissionName = mission_name;
-						else if (player->m_FetchedData && player->m_FetchedData->m_MissionName && player->m_FetchedData->m_MissionId == data.m_MissionId)
-							data.m_MissionName = player->m_FetchedData->m_MissionName;
-
-						if (auto session_info = context[1].m_Value.m_StringValue; !session_info || !session_info[0])
-							data.m_GameState = FetchedPlayerData::GameState::INVALID;
-
-						if (auto transition_info = context[4].m_Value.m_StringValue; transition_info && transition_info[0])
-							data.m_InTransition = true;
-
-						UpdateFetchedData(*player, data);
 					}
 				}
 			}
@@ -248,60 +230,11 @@ namespace YimMenu
 		}
 	}
 
-	SavedPlayerData* SavedPlayers::GetPlayerDataImpl(std::uint64_t id)
-	{
-		if (auto it = m_SavedPlayers.find(id); it != m_SavedPlayers.end())
-			return &it->second;
-
-		return nullptr;
-	}
-
-	SavedPlayerData* SavedPlayers::GetPlayerDataImpl(Player player, bool create)
-	{
-		if (auto data = GetPlayerDataImpl(player.GetRID()))
-			return data;
-
-		if (!create)
-			return nullptr;
-
-		SavedPlayerData data;
-		data.m_Name = player.GetName();
-
-		auto res = &m_SavedPlayers.emplace(player.GetRID(), data).first->second;
-
-		Save();
-
-		return res;
-	}
-
-	void SavedPlayers::AddPlayerDataImpl(std::uint64_t id, std::string_view username)
-	{
-		if (auto data = GetPlayerDataImpl(id))
-			return;
-
-		SavedPlayerData data;
-		data.m_Name = username;
-
-		m_SavedPlayers.emplace(id, data);
-
-		Save();
-	}
-
-	void SavedPlayers::UpdateRockstarIdImpl(std::uint64_t id, std::uint64_t new_id)
-	{
-		if (auto player = GetPlayerDataImpl(id))
-		{
-			m_SavedPlayers.emplace(new_id, *player);
-			m_SavedPlayers.erase(id);
-		}
-
-		Save();
-	}
-
-	void SavedPlayers::RemovePlayerDataImpl(std::uint64_t id)
-	{
-		m_SavedPlayers.erase(id);
-	}
+    void SavedPlayers::AddPlayerDataImpl(std::uint64_t id, std::string_view username)
+    {
+        SavedPlayerData data; data.m_Name = username;
+        if (m_Store.Add(id, data)) SaveImpl();
+    }
 
 	void SavedPlayers::LoadImpl()
 	{
@@ -309,19 +242,20 @@ namespace YimMenu
 		{
 			try
 			{
-				std::ifstream file(m_PlayersFile);
-
-				nlohmann::json json;
-				file >> json;
-				file.close();
+				const auto json = JsonArchive::Read(m_PlayersFile);
+                std::vector<std::pair<std::uint64_t, SavedPlayerData>> staged;
 
 				for (auto& [key, val] : json.items())
 				{
-					auto rid = std::stoll(key);
+					if (key.empty() || key.find_first_not_of("0123456789") != std::string::npos)
+                        throw std::invalid_argument("ID Rockstar inválido");
+                    const auto rid = std::stoull(key);
+                    if (!rid) throw std::invalid_argument("ID Rockstar inválido");
 					SavedPlayerData data = val;
 
-					m_SavedPlayers.emplace(rid, data);
+					staged.emplace_back(rid, std::move(data));
 				}
+                for (const auto& [rid, data] : staged) m_Store.Add(rid, data);
 			}
 			catch (const std::exception& e)
 			{
@@ -330,35 +264,29 @@ namespace YimMenu
 		}
 	}
 
-	void SavedPlayers::SaveImpl()
-	{
-		try
-		{
-			nlohmann::json json;
+    void SavedPlayers::SaveImpl()
+    {
+        // Serialize writers before taking the snapshot, so a late write cannot
+        // replace a newer saved file. No game call or Yield holds either lock.
+        std::lock_guard writeLock(m_SaveMutex);
+        try
+        {
+            auto json = nlohmann::json::object();
+            for (const auto& [rid, data] : m_Store.Snapshot())
+                json[std::to_string(rid)] = static_cast<const SavedPlayerData&>(data);
+            JsonArchive::WriteWithBackup(m_PlayersFile, json);
+        }
+        catch (const std::exception& e) { LOGF(WARNING, "Failed to save saved players: {}", e.what()); }
+    }
 
-			for (auto& [rid, data] : m_SavedPlayers)
-				json[std::to_string(rid)] = data;
-
-			std::ofstream file(m_PlayersFile, std::ios::trunc);
-			file << json.dump(4);
-			file.close();
-		}
-		catch (const std::exception& e)
-		{
-			LOGF(WARNING, "Failed to save saved players: {}", e.what());
-		}
-	}
-
-	void SavedPlayers::OnPlayerJoinImpl(Player player)
-	{
-		if (auto data = GetPlayerData(player.GetRID()))
-		{
-			player.GetData()->m_IsModder = data->m_IsModder;
-			if (data->m_Name != player.GetName())
-			{
-				data->m_Name = player.GetName();
-				Save(); // should we queue a save instead?
-			}
-		}
-	}
+    void SavedPlayers::OnPlayerJoinImpl(Player player)
+    {
+        const auto rid = player.GetRID();
+        const std::string name = player.GetName();
+        if (const auto previous = m_Store.RenameOnJoin(rid, name))
+        {
+            player.GetData()->m_IsModder = previous->m_IsModder;
+            if (previous->m_Name != name) SaveImpl();
+        }
+    }
 }

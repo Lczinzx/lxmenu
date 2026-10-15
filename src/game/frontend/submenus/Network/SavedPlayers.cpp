@@ -3,17 +3,20 @@
 #include "core/frontend/widgets/imgui_colors.h"
 #include "core/frontend/Notifications.hpp"
 #include "game/backend/SavedPlayers.hpp"
+#include "game/backend/SavedPlayerStore.hpp"
 #include "game/gta/Network.hpp"
 #include "game/pointers/Pointers.hpp"
 
 namespace YimMenu::Submenus
 {
 	static std::uint64_t g_SelectedRid = 0;
-	static SavedPlayerData* g_SelectedPlayer = nullptr;
+	static std::optional<SavedPlayerStore::Record> g_SelectedPlayer;
 	static char g_SelectedPlayerName[24]{};
 	static char g_NameToSearch[24]{};
+	static bool g_OnlineOnly = false;
+	static bool g_TrackedOnly = false;
 
-	static ImColor GetStatusCircleColor(SavedPlayerData* data)
+	static ImColor GetStatusCircleColor(const SavedPlayerData* data)
 	{
 		if (!data->m_FetchedData)
 			return ImGui::Colors::Gray;
@@ -27,23 +30,12 @@ namespace YimMenu::Submenus
 
 	static bool ShouldRenderPlayer(std::string_view name, std::string_view search)
 	{
-		if (search.empty())
-			return true;
-
-		if (name.size() < search.size())
-			return false;
-
-		// TODO: this doesn't do what YimMenuV1 did (which is to lowercase both inputs and perform a substring search)
-		for (int i = 0; i < search.size(); i++)
-			if (tolower(name[i]) != tolower(search[i]))
-				return false;
-
-		return true;
+		return MatchesSearch(std::string(name), std::string(search));
 	}
 
-	static void RenderPlayerItem(std::uint64_t rid, SavedPlayerData* data)
+	static void RenderPlayerItem(std::uint64_t rid, const SavedPlayerStore::Record* data)
 	{
-		ImGui::PushID(rid);
+		ImGui::PushID(std::to_string(rid).c_str());
 
 		constexpr float circle_size = 7.5f;
 		auto cursor_pos = ImGui::GetCursorScreenPos();
@@ -58,7 +50,7 @@ namespace YimMenu::Submenus
 		if (ImGui::Selectable(data->m_Name.data(), rid == g_SelectedRid))
 		{
 			g_SelectedRid = rid;
-			g_SelectedPlayer = data;
+			g_SelectedPlayer = *data;
 			strncpy(g_SelectedPlayerName, data->m_Name.c_str(), sizeof(g_SelectedPlayerName) - 1);
 			g_SelectedPlayerName[sizeof(g_SelectedPlayerName) - 1] = '\0';
 		}
@@ -73,10 +65,13 @@ namespace YimMenu::Submenus
 	{
 		ImGui::SetNextItemWidth(200.f);
 		ImGui::InputTextWithHint("Buscar", "Buscar", g_NameToSearch, sizeof(g_NameToSearch));
+		ImGui::Checkbox("Somente online", &g_OnlineOnly);
+		ImGui::SameLine();
+		ImGui::Checkbox("Somente acompanhados", &g_TrackedOnly);
 
 		if (ImGui::BeginListBox("###player-list", {180, -100 /* static_cast<float>(*Pointers.ScreenResY - 700 - 38 * 4) */}))
 		{
-			auto& players = SavedPlayers::GetSavedPlayers();
+			const auto players = SavedPlayers::GetSavedPlayers();
 
 			if (players.size() == 0)
 			{
@@ -85,21 +80,9 @@ namespace YimMenu::Submenus
 				return;
 			}
 
-			// TODO: surely there must be a better way to do this
-
-			for (auto& [rid, data] : players)
-				if (data.m_FetchedData && data.m_FetchedData->m_GameState == FetchedPlayerData::GameState::PUBLIC && ShouldRenderPlayer(data.m_Name, g_NameToSearch))
-					RenderPlayerItem(rid, &data);
-
-			for (auto& [rid, data] : players)
-				if (data.m_FetchedData && data.m_FetchedData->m_GameState != FetchedPlayerData::GameState::PUBLIC
-				    && data.m_FetchedData->m_GameState != FetchedPlayerData::GameState::INVALID && ShouldRenderPlayer(data.m_Name, g_NameToSearch))
-					RenderPlayerItem(rid, &data);
-
-			for (auto& [rid, data] : players)
-				if ((!data.m_FetchedData || (data.m_FetchedData->m_GameState == FetchedPlayerData::GameState::INVALID)) && ShouldRenderPlayer(data.m_Name, g_NameToSearch))
-					RenderPlayerItem(rid, &data);
-
+			const auto visible = FilterSavedPlayers(players, g_NameToSearch, g_OnlineOnly, g_TrackedOnly);
+			ImGui::Text("Exibindo %zu de %zu", visible.size(), players.size());
+			for (const auto rid : visible) RenderPlayerItem(rid, &players.at(rid));
 
 			ImGui::EndListBox();
 		}
@@ -109,6 +92,18 @@ namespace YimMenu::Submenus
 	{
 		if (!g_SelectedPlayer || g_SelectedRid == 0)
 			return;
+		const auto live = SavedPlayers::GetPlayerData(g_SelectedRid);
+		if (!live || live->generation != g_SelectedPlayer->generation)
+		{
+			g_SelectedPlayer.reset(); g_SelectedRid = 0;
+			return;
+		}
+		if (live->m_Name != g_SelectedPlayer->m_Name)
+		{
+			strncpy(g_SelectedPlayerName, live->m_Name.c_str(), sizeof(g_SelectedPlayerName) - 1);
+			g_SelectedPlayerName[sizeof(g_SelectedPlayerName) - 1] = '\0';
+		}
+		g_SelectedPlayer = live;
 
 		if (ImGui::BeginChild("##player-editor", {500, -100 /* static_cast<float>(*Pointers.ScreenResY - 688 - 38 * 4) */}, 0, ImGuiWindowFlags_NoBackground))
 		{
@@ -116,17 +111,24 @@ namespace YimMenu::Submenus
 			if (ImGui::InputText("Nome", g_SelectedPlayerName, sizeof(g_SelectedPlayerName)))
 			{
 				g_SelectedPlayer->m_Name = g_SelectedPlayerName;
+				SavedPlayers::EditPlayer(g_SelectedRid, g_SelectedPlayer->generation, g_SelectedPlayer->m_Name, std::nullopt);
 			}
 
 			const std::uint64_t old_rid = g_SelectedRid;
+			auto candidate_rid = old_rid;
 			ImGui::SetNextItemWidth(180.0f);
-			if (ImGui::InputScalar("ID Rockstar", ImGuiDataType_U64, &g_SelectedRid))
+			if (ImGui::InputScalar("ID Rockstar", ImGuiDataType_U64, &candidate_rid))
 			{
-				SavedPlayers::UpdateRockstarId(old_rid, g_SelectedRid);
-				g_SelectedPlayer = SavedPlayers::GetPlayerData(g_SelectedRid);
+				if (SavedPlayers::UpdateRockstarId(old_rid, candidate_rid, g_SelectedPlayer->generation))
+				{
+					g_SelectedRid = candidate_rid;
+					g_SelectedPlayer = SavedPlayers::GetPlayerData(g_SelectedRid);
+				}
+				else Notifications::Show("Jogadores salvos", "ID inválido, já salvo ou registro alterado. A seleção foi preservada.", NotificationType::Error);
 			}
-
-			ImGui::Checkbox("Acompanhar jogador", &g_SelectedPlayer->m_TrackPlayer);
+			if (!g_SelectedPlayer) { ImGui::EndChild(); return; }
+			if (ImGui::Checkbox("Acompanhar jogador", &g_SelectedPlayer->m_TrackPlayer))
+				SavedPlayers::EditPlayer(g_SelectedRid, g_SelectedPlayer->generation, std::nullopt, g_SelectedPlayer->m_TrackPlayer);
 
 			if (g_SelectedPlayer->m_FetchedData)
 			{
@@ -152,8 +154,9 @@ namespace YimMenu::Submenus
 
 			if (ImGui::Button("Entrar"))
 			{
-				FiberPool::Push([rid = g_SelectedRid] {
-					Network::JoinRockstarId(rid);
+				FiberPool::Push([rid = g_SelectedRid, generation = g_SelectedPlayer->generation] {
+					const auto current = SavedPlayers::GetPlayerData(rid);
+					if (current && current->generation == generation) Network::JoinRockstarId(rid);
 				});
 			}
 
@@ -164,8 +167,8 @@ namespace YimMenu::Submenus
 			ImGui::SameLine();
 			if (ImGui::Button("Remover"))
 			{
-				SavedPlayers::RemovePlayerData(g_SelectedRid);
-				g_SelectedPlayer = nullptr;
+				SavedPlayers::RemovePlayerData(g_SelectedRid, g_SelectedPlayer->generation);
+				g_SelectedPlayer.reset();
 				g_SelectedRid = 0;
 			}
 		}

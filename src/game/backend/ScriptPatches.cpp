@@ -17,15 +17,9 @@ namespace YimMenu
 		if (!data)
 			return std::nullopt;
 
-		if (auto address = ScriptPointers::GetPointer(m_Hash, Joaat(m_Pointer.GetName())))
-		{
-			m_Pc = address;
-		}
-		else
-		{
-			m_Pc = m_Pointer.Scan(data).As<std::uint32_t>();
-			ScriptPointers::CachePointer(m_Hash, Joaat(m_Pointer.GetName()), m_Pc.value());
-		}
+		// Resolve against this program's original copy. A disk cache can refer to
+		// another script revision even when its address is inside the code bounds.
+		m_Pc = m_Pointer.Resolve(data);
 
 		return m_Pc;
 	}
@@ -35,16 +29,16 @@ namespace YimMenu
 		auto pc = GetPC();
 		auto data = GetInstance().GetDataImpl(m_Hash);
 
-		if (!pc || !data)
+		if (!pc || !data || m_PatchedBytes.empty() || *pc > data->GetSize() || m_PatchedBytes.size() > data->GetSize() - *pc)
 			return;
 
 		if (m_OriginalBytes.size() == 0)
 		{
 			m_OriginalBytes.resize(m_PatchedBytes.size());
-			memcpy(m_OriginalBytes.data(), ScriptData::GetCodeLocation(data, pc.value()), m_PatchedBytes.size());
+			if (!data->Read(*pc, m_OriginalBytes)) { m_OriginalBytes.clear(); return; }
 		}
 
-		memcpy(ScriptData::GetCodeLocation(data, pc.value()), m_PatchedBytes.data(), m_PatchedBytes.size());
+		data->Write(*pc, m_PatchedBytes);
 	}
 
 	void ScriptPatches::Patch::Restore()
@@ -58,7 +52,7 @@ namespace YimMenu
 		if (!pc || !data)
 			return;
 
-		memcpy(ScriptData::GetCodeLocation(data, pc.value()), m_OriginalBytes.data(), m_OriginalBytes.size());
+		data->Write(*pc, m_OriginalBytes);
 	}
 
 	ScriptPatches::Patch::Patch(joaat_t script, ScriptPointer pointer, std::vector<uint8_t> patch) :
@@ -101,6 +95,12 @@ namespace YimMenu
 		}
 	}
 
+	void ScriptPatches::Patch::ResetForProgram()
+	{
+		m_Pc.reset();
+		m_OriginalBytes.clear();
+	}
+
 	bool ScriptPatches::Patch::InScope(std::uint32_t hash)
 	{
 		return m_Hash == hash;
@@ -114,6 +114,7 @@ namespace YimMenu
 		m_Patches.push_back(scr_patch);
 
 		// find existing programs to register
+		if (!Pointers.ScriptPrograms) return scr_patch;
 		for (int i = 0; i < 176; i++)
 		{
 			if (Pointers.ScriptPrograms[i] && Pointers.ScriptPrograms[i]->m_NameHash == script && Pointers.ScriptPrograms[i]->m_CodeSize && Pointers.ScriptPrograms[i]->m_CodeBlocks)
@@ -134,10 +135,13 @@ namespace YimMenu
 
 	void ScriptPatches::RegisterProgramImpl(rage::scrProgram* program)
 	{
-		if (auto it = m_Datas.find(program->m_NameHash); it != m_Datas.end())
-		{
-			return;
-		}
+		if (!program || !program->m_CodeBlocks || !program->m_CodeSize) return;
+		for (const auto& frame : m_VMFrames)
+			if (frame.program != program && frame.program->m_NameHash == program->m_NameHash) return;
+		// During nested VM calls this program can already expose our shadow.
+		if (const auto data = GetDataImpl(program->m_NameHash); data && program->m_CodeBlocks == data->GetData()) return;
+		const ProgramIdentity identity{program, program->m_CodeBlocks, program->m_CodeBlocks[0], program->m_CodeSize, program->m_Hash};
+		if (const auto it = m_Programs.find(program->m_NameHash); it != m_Programs.end() && it->second == identity) return;
 
 		// check if this program is in scope
 
@@ -155,7 +159,17 @@ namespace YimMenu
 		if (!in_scope)
 			return; // avoid polluting memory with unused program bytecode
 
-		m_Datas.emplace(program->m_NameHash, std::move(std::make_unique<ScriptData>(program)));
+		std::unique_ptr<ScriptData> replacement;
+		try { replacement = std::make_unique<ScriptData>(program); }
+		catch (const std::exception& error)
+		{
+			LOG(WARNING) << "Script patch data unavailable: " << error.what();
+			return;
+		}
+		for (auto& patch : m_Patches)
+			if (patch->InScope(program->m_NameHash)) patch->ResetForProgram();
+		m_Datas.insert_or_assign(program->m_NameHash, std::move(replacement));
+		m_Programs.insert_or_assign(program->m_NameHash, identity);
 
 		// refresh patches so they can enable themselves
 		for (auto& patch : m_Patches)
@@ -169,35 +183,42 @@ namespace YimMenu
 
 	void ScriptPatches::UnregisterProgramImpl(rage::scrProgram* program)
 	{
-		// we currently do not unregister programs
-		// this leaks an acceptable amount of memory
+		if (!program) return;
+		const auto it = m_Programs.find(program->m_NameHash);
+		if (it == m_Programs.end() || it->second.program != program) return;
+		// Never free pages still used by a VM frame. A later registration will
+		// replace the data after the active call has returned.
+		for (const auto& frame : m_VMFrames) if (frame.program == program) return;
+		for (auto& patch : m_Patches)
+			if (patch->InScope(program->m_NameHash)) patch->ResetForProgram();
+		m_Programs.erase(it);
+		m_Datas.erase(program->m_NameHash);
 	}
 
 	void ScriptPatches::OnScriptVMEnterImpl(rage::scrProgram* program)
 	{
-		if (m_CurrentlyReplacedBytecode)
-		{
-			LOG(FATAL) << "We've already shadowed the bytecode of another program!";
-			return;
-		}
+		if (!program) return;
+		RegisterProgramImpl(program);
 
 		auto data = GetDataImpl(program->m_NameHash);
+		const auto registered = m_Programs.find(program->m_NameHash);
+		if (registered == m_Programs.end() || registered->second.program != program || registered->second.size != program->m_CodeSize
+		    || registered->second.hash != program->m_Hash
+		    || ((!data || data->GetData() != program->m_CodeBlocks)
+		        && (registered->second.blocks != program->m_CodeBlocks || !program->m_CodeBlocks || registered->second.firstPage != program->m_CodeBlocks[0]))) data = nullptr;
 
-		if (!data)
-		{
-			return; // nothing to do here
-		}
-
-		m_CurrentlyReplacedBytecode = program->m_CodeBlocks;
-		program->m_CodeBlocks = data->GetData();
+		// Include untouched programs so nested leave cannot restore another
+		// program's bytecode into the wrong object.
+		m_VMFrames.push_back({program, program->m_CodeBlocks});
+		if (data) program->m_CodeBlocks = data->GetData();
 	}
 
 	void ScriptPatches::OnScriptVMLeaveImpl(rage::scrProgram* program)
 	{
-		if (m_CurrentlyReplacedBytecode)
+		if (!m_VMFrames.empty() && m_VMFrames.back().program == program)
 		{
-			program->m_CodeBlocks = m_CurrentlyReplacedBytecode;
-			m_CurrentlyReplacedBytecode = nullptr;
+			program->m_CodeBlocks = m_VMFrames.back().original;
+			m_VMFrames.pop_back();
 		}
 	}
 
@@ -209,10 +230,7 @@ namespace YimMenu
 		return nullptr;
 	}
 
-	ScriptPatches::ScriptPatches() :
-	    m_CurrentlyReplacedBytecode(nullptr)
-	{
-	}
+	ScriptPatches::ScriptPatches() = default;
 
 	ScriptPatches::~ScriptPatches()
 	{

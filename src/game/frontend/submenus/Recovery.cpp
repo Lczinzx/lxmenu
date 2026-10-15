@@ -3,6 +3,7 @@
 #include "Recovery/StatEditor.hpp"
 #include "Recovery/Transactions.hpp"
 #include "Recovery/DailyActivities.hpp"
+#include "Recovery/RankEditor.hpp"
 #include "game/frontend/items/Items.hpp"
 
 namespace YimMenu::Submenus
@@ -48,5 +49,6 @@ namespace YimMenu::Submenus
 		AddCategory(BuildTransactionsMenu());
 		AddCategory(BuildHeistModifierMenu());
 		AddCategory(BuildDailyActivitiesMenu());
+		AddCategory(BuildRankEditorMenu());
 	}
 }

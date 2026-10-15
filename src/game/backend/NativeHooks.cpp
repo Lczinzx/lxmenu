@@ -1,4 +1,5 @@
 #include "NativeHooks.hpp"
+#include "ScriptPatches.hpp"
 
 #include "game/gta/invoker/Invoker.hpp"
 
@@ -34,6 +35,7 @@ namespace YimMenu
 
 	void NativeHooks::Program::ScrProgram_Dtor(rage::scrProgram* _this, bool free_mem)
 	{
+		ScriptPatches::UnregisterProgram(_this);
 		NativeHooks::UnregisterProgram(_this);
 		auto vtable = *reinterpret_cast<void***>(_this);
 		auto destructor = *(vtable + 6);

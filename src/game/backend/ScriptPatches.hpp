@@ -24,6 +24,8 @@ namespace YimMenu
 			std::optional<uint32_t> GetPC();
 			void Apply();
 			void Restore();
+			void ResetForProgram();
+			friend class ScriptPatches;
 
 		public:
 			Patch(joaat_t script, ScriptPointer pointer, std::vector<uint8_t> patch);
@@ -83,7 +85,17 @@ namespace YimMenu
 
 		std::vector<std::shared_ptr<Patch>> m_Patches;
 		std::unordered_map<joaat_t, std::unique_ptr<ScriptData>> m_Datas;
-		std::uint8_t** m_CurrentlyReplacedBytecode;
+		struct ProgramIdentity
+		{
+			rage::scrProgram* program;
+			std::uint8_t** blocks;
+			std::uint8_t* firstPage;
+			std::uint32_t size, hash;
+			bool operator==(const ProgramIdentity&) const = default;
+		};
+		std::unordered_map<joaat_t, ProgramIdentity> m_Programs;
+		struct VMFrame { rage::scrProgram* program; std::uint8_t** original; };
+		std::vector<VMFrame> m_VMFrames;
 	};
 
 	using ScriptPatch = std::shared_ptr<ScriptPatches::Patch>;

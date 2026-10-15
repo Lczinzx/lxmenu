@@ -19,6 +19,7 @@ namespace YimMenu
 		ScriptPointer Rip();
 		ScriptPointer Scan(rage::scrProgram* program);
 		ScriptPointer Scan(ScriptData* data); // For script patches
+		std::optional<std::uint32_t> Resolve(ScriptData* data) const;
 
 		template<typename T>
 		T As()
