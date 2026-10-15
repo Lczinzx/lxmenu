@@ -57,3 +57,9 @@ O link de download acompanha a release mais recente. [Processo de atualização]
 ## Licença
 
 Distribuído sob a licença **GPL-2.0**, disponível em [LICENSE](LICENSE). Avisos de autoria e dependências permanecem no código e histórico. O código-fonte correspondente a cada DLL fica no commit/tag da release.
+
+## Suporte e apoio
+
+Para relatar um problema ou sugerir uma melhoria, [abra uma issue neste projeto](https://github.com/Lczinzx/lxmenu/issues/new). Informe versão, dispositivo e passos para reproduzir; remova dados pessoais e credenciais dos anexos.
+
+Quer apoiar o desenvolvimento? Consulte a [área oficial de apoio](https://github.com/Lczinzx#apoio). Doações ainda não estão ativadas; o canal de recebimento será informado nessa página. O suporte não depende de doação.
