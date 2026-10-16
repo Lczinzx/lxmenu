@@ -9,8 +9,11 @@ namespace YimMenu::Hooks
 {
 	void Script::InitNativeTables(rage::scrProgram* program)
 	{
+		// Restore and retire the previous table before the game rebuilds it.
+		// Registration after the original call then captures fresh handlers.
+		if (g_Running && program) NativeHooks::UnregisterProgram(program);
 		BaseHook::Get<Script::InitNativeTables, DetourHook<decltype(&Script::InitNativeTables)>>()->Original()(program);
-		if (g_Running)
+		if (g_Running && program)
 		{
 			if (program->m_CodeBlocks && program->m_CodeSize)
 			{

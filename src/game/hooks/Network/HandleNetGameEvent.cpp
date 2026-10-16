@@ -12,15 +12,40 @@
 
 namespace YimMenu::Hooks
 {
-	static void SendEventAck(rage::netEventMgr* event_mgr, CNetGamePlayer* source_player, CNetGamePlayer* target_player, uint32_t event_index, uint32_t event_handled_bits)
+	struct EventAckPlayerSnapshot
 	{
-		if (source_player->m_PlayerIndex != 255 && !Pointers.EventAck(0x778LL * source_player->m_PlayerIndex + (intptr_t)event_mgr + 0x2C408, target_player, event_index, event_handled_bits))
+		CNetGamePlayer* player;
+		std::uint8_t index;
+		std::uint32_t messageId;
+
+		explicit EventAckPlayerSnapshot(CNetGamePlayer* value) :
+		    player(value), index(value ? value->m_PlayerIndex : 255), messageId(value ? value->m_MessageId : 0)
 		{
-			Pointers.SendEventAck(event_mgr, source_player);
-			Pointers.EventAck((intptr_t)event_mgr + 0x2C408 + 0x778LL * source_player->m_PlayerIndex, target_player, event_index, event_handled_bits);
 		}
 
-		*reinterpret_cast<std::uint32_t*>(0x118LL * event_index + (uint64_t)event_mgr + 4 * source_player->m_PlayerIndex + 0x458) = event_handled_bits;
+		bool IsCurrent() const
+		{
+			return player && index < 32 && player->m_PlayerIndex == index && player->m_MessageId == messageId;
+		}
+	};
+
+	static void SendEventAck(rage::netEventMgr* event_mgr, CNetGamePlayer* source_player, CNetGamePlayer* target_player, uint32_t event_index, uint32_t event_handled_bits)
+	{
+		const EventAckPlayerSnapshot source(source_player), target(target_player);
+		const auto current = [&] { return source.IsCurrent() && target.IsCurrent(); };
+		if (!event_mgr || !current()) return;
+		const auto ack_data = 0x778LL * source.index + (intptr_t)event_mgr + 0x2C408;
+		const bool acknowledged = Pointers.EventAck(ack_data, target_player, event_index, event_handled_bits);
+		if (!current()) return;
+		if (!acknowledged)
+		{
+			Pointers.SendEventAck(event_mgr, source_player);
+			if (!current()) return;
+			Pointers.EventAck(ack_data, target_player, event_index, event_handled_bits);
+			if (!current()) return;
+		}
+
+		*reinterpret_cast<std::uint32_t*>(0x118LL * event_index + (uint64_t)event_mgr + 4 * source.index + 0x458) = event_handled_bits;
 	}
 
 	// Returns true if bad event
@@ -357,7 +382,10 @@ namespace YimMenu::Hooks
 
 	void Network::ReceiveNetGameEvent(Player player, uint16_t event_id, uint32_t event_index, uint32_t event_handled_bits, rage::datBitBuffer& buffer)
 	{
-		if (!ShouldAllowNetEvent(player, event_id, buffer))
-			SendEventAck(*Pointers.NetEventMgr, player.GetHandle(), Self::GetPlayer().GetHandle(), event_index, event_handled_bits);
+		const EventAckPlayerSnapshot source(player.GetHandle()), target(Self::GetPlayer().GetHandle());
+		if (!source.IsCurrent() || !target.IsCurrent()) return;
+		if (!ShouldAllowNetEvent(player, event_id, buffer)
+		    && source.IsCurrent() && target.IsCurrent() && Pointers.NetEventMgr)
+			SendEventAck(*Pointers.NetEventMgr, source.player, target.player, event_index, event_handled_bits);
 	}
 }

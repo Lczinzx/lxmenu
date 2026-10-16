@@ -2,6 +2,9 @@
 #include "core/hooking/VMTHook.hpp"
 #include "core/util/Joaat.hpp"
 #include "types/script/scrNativeHandler.hpp"
+#include <memory>
+#include <unordered_map>
+#include <vector>
 
 enum class NativeIndex;
 
@@ -24,7 +27,9 @@ namespace YimMenu
 		{
 			rage::scrProgram* m_Program = nullptr;
 			std::unique_ptr<VMTHook> m_Hook = nullptr;
-			rage::scrNativeHandler* m_OrigHandlers = nullptr;
+			rage::scrNativeHandler* m_NativeTable = nullptr;
+			std::vector<rage::scrNativeHandler> m_OrigHandlers;
+			std::vector<rage::scrNativeHandler> m_AppliedHandlers;
 
 		public:
 			Program(rage::scrProgram* program);

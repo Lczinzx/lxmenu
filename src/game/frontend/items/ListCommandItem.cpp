@@ -3,6 +3,7 @@
 #include "core/commands/Commands.hpp"
 #include "core/commands/ListCommand.hpp"
 #include "core/frontend/widgets/toggle/imgui_toggle.hpp"
+#include "core/frontend/CompactUI.hpp"
 
 namespace YimMenu
 {
@@ -33,8 +34,10 @@ namespace YimMenu
         }
         m_ItemWidth = static_cast<int>(width);
 
-		ImGui::SetNextItemWidth(m_ItemWidth.value());
-		if (ImGui::BeginCombo(m_LabelOverride.value_or(m_Command->GetLabel()).c_str(), m_SelectedItem.value().c_str()))
+        const auto label = m_LabelOverride.value_or(m_Command->GetLabel());
+        CompactUI::Row row(label.c_str());
+		if (!row.Open()) ImGui::SetNextItemWidth(m_ItemWidth.value());
+		if (ImGui::BeginCombo(row.Label(), m_SelectedItem.value().c_str()))
 		{
 			for (auto& el : list)
 			{

@@ -2,6 +2,8 @@
 #include "core/backend/FiberPool.hpp"
 #include "game/backend/Players.hpp"
 #include "game/backend/RankPlan.hpp"
+#include "game/backend/LiveRankPlan.hpp"
+#include "core/backend/ScriptMgr.hpp"
 #include "game/gta/Natives.hpp"
 #include <atomic>
 #include <exception>
@@ -74,6 +76,41 @@ namespace YimMenu::Submenus
             Plan::Context Read() const { return ReadRankContext(); }
             bool Write(joaat_t stat, int rp, bool save) const { return STATS::STAT_SET_INT(stat, rp, save); }
         };
+        struct LiveRankNativeBackend : RankNativeBackend
+        {
+            auto ValuesFor(const Plan::Identity& target) const -> std::optional<LiveRankPlan::Values>
+            {
+                const auto view = CaptureRankView();
+                if (!view.context.Valid() || view.context.identity != target || !view.rank || !view.rp) return {};
+                const auto players = YimMenu::Players::GetInfoSnapshot();
+                if (!players) return {};
+                for (const auto& info : *players)
+                {
+                    if (!info.local || info.identity.slot != target.player || info.identity.rid != target.rid
+                        || info.identity.epoch != target.epoch || info.identity.generation != target.generation) continue;
+                    auto player = YimMenu::Players::Resolve(info.identity);
+                    if (!player.GetHandle()) return {};
+                    return LiveRankPlan::Values{*view.rank, *view.rp, player.GetRank(), player.GetRP()};
+                }
+                return {};
+            }
+            void Yield() const { ScriptMgr::Yield(); }
+        };
+        std::string LiveResultMessage(LiveRankPlan::Result result)
+        {
+            using Result = LiveRankPlan::Result;
+            switch (result)
+            {
+            case Result::Observed: return "Nível e RP conferem nas estatísticas e no estado ativo da sessão, sem trocar de sessão. Isso não confirma o salvamento na conta.";
+            case Result::NotObserved: return "O GTA aceitou a gravação de RP, mas a atualização do nível ativo não foi confirmada no prazo. Nenhuma troca de sessão ou repetição foi feita.";
+            case Result::InterruptedAfterWrite: return "A gravação de RP foi enviada, mas o personagem ou a sessão mudou durante a conferência. O resultado ficou sem confirmação; nenhuma outra gravação foi feita.";
+            case Result::NativeRejected: return "O GTA recusou a gravação de RP ativo. Nenhum pedido diferido foi enviado.";
+            case Result::Unavailable: return "Não foi possível conferir as estatísticas e o nível ativo do personagem. Nenhuma gravação foi enviada.";
+            case Result::TargetChanged: return "O personagem, a conta ou a sessão mudou. Atualize a leitura; nenhuma gravação foi enviada.";
+            case Result::Expired: return "A leitura expirou. Atualize o personagem antes de aplicar agora.";
+            default: return "Pedido inválido. Escolha um nível entre 1 e 8000.";
+            }
+        }
         std::string ResultMessage(Plan::Result result, const Plan::Request& request)
         {
             switch (result)
@@ -81,7 +118,8 @@ namespace YimMenu::Submenus
             case Plan::Result::Accepted:
                 return "Pedido de nível " + std::to_string(request.rank) + " (" + std::to_string(request.rp)
                     + " RP) aceito pela nativa para o personagem " + std::to_string(request.target.character + 1)
-                    + ". O processamento do nível e o salvamento ainda dependem do GTA; confira o resultado no jogo.";
+                    + ". Este caminho registra um pedido diferido e não atualiza imediatamente o nível da sessão."
+                    + " O processamento do nível e o salvamento ainda dependem do GTA; confira o resultado no jogo.";
             case Plan::Result::InvalidRequest: return "Pedido inválido. Escolha um nível entre 1 e 8000 e atualize a leitura.";
             case Plan::Result::Expired: return "A leitura do personagem expirou. Atualize antes de aplicar o nível.";
             case Plan::Result::ContextUnavailable: return "O personagem online está indisponível ou em transição. Aguarde e atualize a leitura.";
@@ -110,12 +148,12 @@ namespace YimMenu::Submenus
             std::atomic<bool> busy{false};
             RankView view;
             std::string message;
-            void Queue(std::optional<Plan::Request> request = {})
+            void Queue(std::optional<Plan::Request> request = {}, bool live = false)
             {
                 if (busy.exchange(true)) return;
                 try
                 {
-                    FiberPool::Push([this, request] {
+                    FiberPool::Push([this, request, live] {
                         struct Complete { std::atomic<bool>& busy; ~Complete() { busy = false; } } complete{busy};
                         RankView next;
                         std::string result;
@@ -123,8 +161,16 @@ namespace YimMenu::Submenus
                         {
                             if (request)
                             {
-                                RankNativeBackend backend;
-                                result = ResultMessage(Plan::Execute(*request, backend), *request);
+                                if (live)
+                                {
+                                    LiveRankNativeBackend backend;
+                                    result = LiveResultMessage(LiveRankPlan::Execute(*request, backend));
+                                }
+                                else
+                                {
+                                    RankNativeBackend backend;
+                                    result = ResultMessage(Plan::Execute(*request, backend), *request);
+                                }
                             }
                             next = CaptureRankView();
                         }
@@ -155,7 +201,7 @@ namespace YimMenu::Submenus
             RankView view;
             std::string message;
             { std::lock_guard lock(state.mutex); view = state.view; message = state.message; }
-            ImGui::TextWrapped("Escolha o nível do personagem local ativo. Aplicar envia um único pedido de RP ao GTA.");
+            ImGui::TextWrapped("Escolha o nível do personagem local ativo. Aplicar registra um único pedido diferido de RP; este método não altera o nível imediatamente.");
             ImGui::BeginDisabled(state.busy);
             if (ImGui::Button("Atualizar personagem e nível")) state.Queue();
             if (view.context.Valid())
@@ -175,9 +221,12 @@ namespace YimMenu::Submenus
             ImGui::BeginDisabled(!ready);
             if (ImGui::Button("Aplicar nível ao personagem ativo"))
                 if (const auto request = Plan::Prepare(view.context, desiredRank, view.capturedAt)) state.Queue(*request);
+            if (ImGui::Button("Tentar aplicar nesta sessão (experimental)"))
+                if (const auto request = Plan::Prepare(view.context, desiredRank, view.capturedAt)) state.Queue(*request, true);
             ImGui::EndDisabled();
             ImGui::EndDisabled();
-            ImGui::TextWrapped("A aceitação do pedido pela nativa não confirma o novo nível nem sua persistência. Confira no jogo antes de enviar outro pedido.");
+            ImGui::TextWrapped("A tentativa nesta sessão grava RP ativo uma vez e confere estatísticas e estado da sessão por até dois segundos. A compatibilidade e o salvamento ainda precisam de teste no GTA; não troca de sessão automaticamente.");
+            ImGui::TextWrapped("O GTA ainda precisa processar o pedido; trocar de sessão pode ser necessário. A aceitação pela nativa não confirma o novo nível nem sua persistência. Confira no jogo antes de enviar outro pedido.");
             if (state.busy) ImGui::TextUnformatted("Lendo o personagem ou enviando o pedido...");
             if (!message.empty()) ImGui::TextWrapped("%s", message.c_str());
         }

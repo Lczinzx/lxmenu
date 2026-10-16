@@ -16,8 +16,12 @@ names += ['saved_player_store_test', 'presence_snapshot_test']
 names += ['fast_join_test']
 names += ['vehicle_performance_plan_test', 'vehicle_performance_command_test']
 names += ['script_data_test']
-names += ['rank_plan_test', 'rank_editor_test']
+names += ['rank_plan_test', 'rank_editor_test', 'rank_live_plan_test']
 names += ['random_events_test']
+names += ['compact_ui_test']
+names += ['casino_lifecycle_test', 'http_forward_test']
+names += ['cashier_transaction_test']
+names += ['native_hooks_test', 'node_context_test', 'event_ack_lifecycle_test', 'control_payload_reader_test']
 results = []
 for name in names:
     run = subprocess.run([str(folder / (name + '.exe'))], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)

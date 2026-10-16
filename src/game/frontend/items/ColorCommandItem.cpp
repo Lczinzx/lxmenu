@@ -3,6 +3,7 @@
 #include "core/commands/Command.hpp"
 #include "core/commands/Commands.hpp"
 #include "core/frontend/widgets/toggle/imgui_toggle.hpp"
+#include "core/frontend/CompactUI.hpp"
 
 namespace YimMenu
 {
@@ -24,10 +25,11 @@ namespace YimMenu
 		auto color = m_Command->GetState();
 		auto label = m_LabelOverride.has_value() ? m_LabelOverride.value().c_str() : m_Command->GetLabel().c_str();
 
-		ImGui::SameLine();
+        CompactUI::Row row(label);
+		if (!row.Open()) ImGui::SameLine();
 
-		ImGui::SetNextItemWidth(150);
-		if (ImGui::ColorButton(label, color))
+		if (!row.Open()) ImGui::SetNextItemWidth(150);
+		if (ImGui::ColorButton(row.Label(),color,0,row.Open()?ImVec2(ImGui::GetContentRegionAvail().x,28):ImVec2(0,0)))
 		{
 			ImGui::OpenPopup(label);
 		}

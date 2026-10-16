@@ -38,14 +38,15 @@ namespace YimMenu
         inline std::string click;
         inline std::optional<int> rankInput;
         inline std::vector<bool> disabled;
-        inline int characterReads = 0;
+        inline int characterReads = 0, sessionRank = 30, sessionRP = 177100, yields = 0;
+        inline bool applyLiveOnYield = false;
         inline void Reset()
         {
             active = started = playing = exists = isPed = modelIsPed = characterReadable = rankReadable = rpReadable = resolves = accepts = true;
             transition = switching = dead = dying = rejectQueue = false;
             freemode = 1; player = 2; ped = 42; character = 0; rank = 30; rp = 177100; model = 123;
             snapshot = std::make_shared<const PlayerInfoList>(PlayerInfoList{PlayerInfoSnapshot{}});
-            writes.clear(); jobs.clear(); onCharacterRead = {}; click.clear(); rankInput = {}; disabled.clear(); characterReads = 0;
+            writes.clear(); jobs.clear(); onCharacterRead = {}; click.clear(); rankInput = {}; disabled.clear(); characterReads = 0; sessionRank = 30; sessionRP = 177100; yields = 0; applyLiveOnYield = false;
             g_Running = true;
         }
         inline void Drain() { auto pending = std::exchange(jobs, {}); for (auto& job : pending) job(); }
@@ -67,9 +68,21 @@ namespace YimMenu
             RankEditorTest::jobs.push_back(std::move(job));
         }
     };
+    struct ScriptMgr
+    {
+        static void Yield()
+        {
+            ++RankEditorTest::yields;
+            if (RankEditorTest::applyLiveOnYield && !RankEditorTest::writes.empty())
+            {
+                RankEditorTest::rank = RankEditorTest::sessionRank = 120;
+                RankEditorTest::rp = RankEditorTest::sessionRP = RankEditorTest::writes.back().value;
+            }
+        }
+    };
     struct Players
     {
-        struct Handle { void* GetHandle() const { return RankEditorTest::resolves ? reinterpret_cast<void*>(1) : nullptr; } };
+        struct Handle { int GetRank() const { return RankEditorTest::sessionRank; } int GetRP() const { return RankEditorTest::sessionRP; } void* GetHandle() const { return RankEditorTest::resolves ? reinterpret_cast<void*>(1) : nullptr; } };
         static auto GetInfoSnapshot() { return RankEditorTest::snapshot; }
         static Handle Resolve(const PlayerIdentity&) { return {}; }
     };

@@ -41,6 +41,7 @@ namespace YimMenu::RankPlan
     }
     static_assert(RPForRank(1) == 0 && RPForRank(98) == 1527300 && RPForRank(100) == 1584350);
     static_assert(RPForRank(120) == 2165850 && RPForRank(8000) == 1787576850);
+    // This stat records a deferred request; it is not the active XP/rank state.
     inline constexpr joaat_t GiftStat(int character)
     {
         return character == 0 ? "MP0_CHAR_SET_RP_GIFT_ADMIN"_J

@@ -8,6 +8,7 @@
 #include "game/backend/Self.hpp"
 #include "game/backend/ReliablePacketReader.hpp"
 #include "game/backend/PackedEventReader.hpp"
+#include "game/backend/ControlPayloadReader.hpp"
 #include "types/network/netEvent.hpp"
 #include "types/network/netMessage.hpp"
 #include "types/rage/datBitBuffer.hpp"
@@ -125,14 +126,13 @@ namespace YimMenu::Hooks
 		{
 			if (!AnticheatBypass::IsFSLProvidingBattlEyeBypass() && !AnticheatBypass::IsBattlEyeRunning())
 			{
-				char data[1028]{};
-				int size = buffer.Read<int>(11);
-				bool from_client = buffer.Read<bool>(1);
-				buffer.Seek(4); // normalize before we read
-				buffer.ReadArrayBytes(&data, size);
-
-				if (from_client)
+				const auto payload = ReadControlPayload(buffer);
+				// Leave unsupported/truncated input and the client direction to
+				// the original receiver, with the game frame untouched.
+				if (!payload || payload->fromClient)
 					break;
+				const auto& data = payload->data;
+				const auto size = payload->length;
 
 				Packet reply;
 				char reply_buf[1028]{};
@@ -155,7 +155,7 @@ namespace YimMenu::Hooks
 				else if (op == 9)
 				{
 					reply_sz = size;
-					memcpy(reply_buf, data, reply_sz);
+					memcpy(reply_buf, data.data(), reply_sz);
 				}
 
 				reply.WriteMessageHeader(rage::netMessage::Type::BattlEyeCmd);

@@ -12,24 +12,41 @@ namespace YimMenu
 	    m_Program(program),
 	    m_Hook(std::make_unique<VMTHook>("rage::scrProgram", program, 9))
 	{
+		m_NativeTable = program->m_NativeEntrypoints;
+		if (program->m_NativeCount)
+			m_OrigHandlers.assign(m_NativeTable, m_NativeTable + program->m_NativeCount);
+		m_AppliedHandlers.resize(m_OrigHandlers.size(), nullptr);
 		m_Hook->Hook(6, reinterpret_cast<void*>(&ScrProgram_Dtor));
 		m_Hook->Enable();
-		m_OrigHandlers = new rage::scrNativeHandler[program->m_NativeCount];
-		memcpy(m_OrigHandlers, program->m_NativeEntrypoints, program->m_NativeCount * sizeof(rage::scrNativeHandler));
 	}
 
 	void NativeHooks::Program::Apply(Hook hook)
 	{
+		if (m_Program->m_NativeEntrypoints != m_NativeTable
+		    || m_Program->m_NativeCount != m_OrigHandlers.size() || !hook.m_Replacement)
+			return;
 		auto old_native = NativeInvoker::GetNativeHandler(hook.m_Index);
+		if (!old_native) return;
 		auto old_native_addr = m_Program->GetAddressOfNativeEntrypoint(old_native);
 		if (old_native_addr)
+		{
 			*old_native_addr = hook.m_Replacement;
+			m_AppliedHandlers[old_native_addr - m_NativeTable] = hook.m_Replacement;
+		}
 	}
 
 	void NativeHooks::Program::Cleanup()
 	{
-		memcpy(m_Program->m_NativeEntrypoints, m_OrigHandlers, m_Program->m_NativeCount * sizeof(rage::scrNativeHandler));
-		delete[] m_OrigHandlers;
+		// A game-side table rebuild may replace both its address and length.
+		// Never restore a snapshot into a different allocation, or overwrite a
+		// handler another owner installed after ours.
+		if (m_Program->m_NativeEntrypoints == m_NativeTable && m_Program->m_NativeCount == m_OrigHandlers.size())
+			for (std::size_t i = 0; i < m_OrigHandlers.size(); ++i)
+				if (m_AppliedHandlers[i] && m_NativeTable[i] == m_AppliedHandlers[i])
+					m_NativeTable[i] = m_OrigHandlers[i];
+		m_OrigHandlers.clear();
+		m_AppliedHandlers.clear();
+		m_NativeTable = nullptr;
 		m_Hook->Disable();
 	}
 
@@ -51,6 +68,7 @@ namespace YimMenu
 
 	void NativeHooks::RunScriptImpl()
 	{
+		if (!Pointers.ScriptPrograms) return;
 		for (int i = 0; i < 176; i++)
 		{
 			if (Pointers.ScriptPrograms[i] != nullptr && Pointers.ScriptPrograms[i]->m_CodeSize && Pointers.ScriptPrograms[i]->m_CodeBlocks)
@@ -60,7 +78,7 @@ namespace YimMenu
 
 	void NativeHooks::AddHookImpl(joaat_t script, NativeIndex index, rage::scrNativeHandler hook)
 	{
-		if (!g_Running)
+		if (!g_Running || !hook)
 			return;
 
 		if (auto it = m_RegisteredHooks.find(script); it != m_RegisteredHooks.end())
@@ -87,7 +105,7 @@ namespace YimMenu
 
 	void NativeHooks::RegisterProgramImpl(rage::scrProgram* program)
 	{
-		if (!g_Running)
+		if (!g_Running || !program || (program->m_NativeCount && !program->m_NativeEntrypoints))
 			return;
 
 		if (m_RegisteredPrograms.contains(program))
@@ -122,15 +140,13 @@ namespace YimMenu
 			it->second->Cleanup();
 			m_RegisteredPrograms.erase(it);
 		}
-		else
-		{
-			LOG(FATAL) << "Cannot find program " << program->m_Name << " in registry. This is bad!";
-		}
+		// Initialization may precede our first registration; absence is normal.
 	}
 
 	void NativeHooks::DestroyImpl()
 	{
 		for (auto& [_, program] : m_RegisteredPrograms)
 			program->Cleanup();
+		m_RegisteredPrograms.clear();
 	}
 }

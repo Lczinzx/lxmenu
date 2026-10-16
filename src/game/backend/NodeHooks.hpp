@@ -15,6 +15,32 @@ namespace YimMenu
 	class NodeHooks
 	{
 	public:
+		// Restore the caller's context when writes are nested or unwound.
+		class SyncContextScope
+		{
+		public:
+			SyncContextScope(rage::netObject* object, Player player) :
+			    m_PreviousObject(GetInstance().GetSyncingObject()),
+			    m_PreviousPlayer(GetInstance().GetSyncingPlayer())
+			{
+				SetSyncingObject(object);
+				SetSyncingPlayer(player);
+			}
+
+			~SyncContextScope()
+			{
+				SetSyncingObject(m_PreviousObject);
+				SetSyncingPlayer(m_PreviousPlayer);
+			}
+
+			SyncContextScope(const SyncContextScope&) = delete;
+			SyncContextScope& operator=(const SyncContextScope&) = delete;
+
+		private:
+			rage::netObject* m_PreviousObject;
+			Player m_PreviousPlayer;
+		};
+
 		struct Hook
 		{
 			SyncNodeId m_Node;

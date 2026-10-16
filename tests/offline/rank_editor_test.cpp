@@ -99,4 +99,26 @@ int main()
     Check(writes.size() == 1 && writes[0].value == 2165850, "changing a field while the apply job is busy cannot alter its captured rank");
     click = ""; category->items.front()->Draw(); Drain();
     Check(writes.size() == 1 && disabled.empty(), "subsequent panel rendering does not resend RP and leaves disabled stacks balanced");
+    Reset(); request = Plan::Prepare(ReadRankContext(), 120, Plan::Clock::now());
+    LiveRankNativeBackend liveBackend;
+    applyLiveOnYield = true;
+    Check(LiveRankPlan::Execute(*request, liveBackend) == LiveRankPlan::Result::Observed,
+        "actual live adapter reads stored and active rank after simulated game update");
+    Check(writes.size() == 1 && writes[0].stat == LiveRankPlan::XPStat(0) && yields == 1,
+        "actual live adapter writes XP once instead of deferred gift stat");
+    Reset(); request = Plan::Prepare(ReadRankContext(), 120, Plan::Clock::now()); accepts = false;
+    Check(LiveRankPlan::Execute(*request, liveBackend) == LiveRankPlan::Result::NativeRejected && writes.size() == 1,
+        "actual live adapter reports rejected XP native without fallback gift");
+    Reset(); request = Plan::Prepare(ReadRankContext(), 120, Plan::Clock::now()); sessionRank = 0;
+    Check(LiveRankPlan::Execute(*request, liveBackend) == LiveRankPlan::Result::Unavailable && writes.empty(),
+        "actual live adapter refuses unavailable session rank before write");
+    Reset(); rankInput = 120; click = "Tentar aplicar nesta sessão (experimental)"; applyLiveOnYield = true;
+    category->items.front()->Draw();
+    Check(jobs.size() == 1 && writes.empty(), "new live button queues captured request on game fiber");
+    Drain();
+    Check(writes.size() == 1 && writes[0].stat == LiveRankPlan::XPStat(0) && yields == 1 && disabled.empty(),
+        "new live button reaches XP adapter and preserves balanced UI scopes");
+    Check(LiveResultMessage(LiveRankPlan::Result::NotObserved).find("não foi confirmada") != std::string::npos,
+        "accepted native with stale session never produces a success message");
+
 }

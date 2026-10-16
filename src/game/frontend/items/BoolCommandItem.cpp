@@ -3,6 +3,7 @@
 #include "core/commands/Command.hpp"
 #include "core/commands/LoopedCommand.hpp"
 #include "core/frontend/widgets/toggle/imgui_toggle.hpp"
+#include "core/frontend/CompactUI.hpp"
 
 namespace YimMenu
 {
@@ -22,14 +23,24 @@ namespace YimMenu
 		}
 
 		bool enabled = m_Command->GetState();
-		if (ImGui::Toggle(m_LabelOverride.has_value() ? m_LabelOverride.value().data() : m_Command->GetLabel().data(), &enabled))
+		CompactUI::Row row(m_LabelOverride.has_value() ? m_LabelOverride.value().data() : m_Command->GetLabel().data(), 18.f);
+        bool changed;
+        if (row.Open())
+        {
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2, 2));
+            changed = ImGui::Checkbox(row.Label(), &enabled);
+            ImGui::PopStyleVar();
+            if (row.LabelClicked()) { enabled = !enabled; changed = true; }
+        }
+        else changed = ImGui::Toggle(row.Label(), &enabled);
+		if (changed)
 			m_Command->SetState(enabled);
 
 		// TODO: refactor this
 
 		auto windowLabel = std::format("Atalho: {}", m_Command->GetLabel());
 
-		if (ImGui::IsItemHovered())
+		if (ImGui::IsItemHovered() || row.LabelHovered())
 		{
 			ImGui::SetTooltip("%s", m_Command->GetDescription().data());
 			if (GetAsyncKeyState(VK_OEM_3) & 0x8000)

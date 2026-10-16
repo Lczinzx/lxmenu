@@ -108,6 +108,14 @@ namespace YimMenu::Features
 	static joaat_t CurrentBasketAction = 0;
 	static joaat_t CurrentBasketCategory = 0;
 
+	static bool IsCasinoChipBasket()
+	{
+		return CurrentBasketAction == "NET_SHOP_ACTION_BUY_CASINO_CHIPS"_J
+		    || CurrentBasketAction == "NET_SHOP_ACTION_SELL_CASINO_CHIPS"_J
+		    || CurrentBasketCategory == "CATEGORY_CASINO_CHIPS"_J
+		    || CurrentBasketCategory == "CATEGORY_CASINO_CHIP_REASON"_J;
+	}
+
 
 	static void NetGameServerBasketStartHook(rage::scrNativeCallContext* ctx);
 	static void NetGameServerBasketAddItemHook(rage::scrNativeCallContext* ctx);
@@ -157,6 +165,10 @@ namespace YimMenu::Features
 	static void NetGameServerBasketAddItemHook(rage::scrNativeCallContext* ctx)
 	{
 		auto itemData = ctx->GetArg<BASKET_ITEM_DATA*>(0);
+		// Buying/selling chips is a currency exchange, not a free purchase.
+		// Preserve the game's price, item, quantity and actual return value.
+		if (!_FreeShopping.GetState() || !itemData || IsCasinoChipBasket())
+			return NativeInvoker::GetNativeHandler(NativeIndex::NET_GAMESERVER_BASKET_ADD_ITEM)(ctx);
 		const int quantity = ctx->GetArg<int>(1);
 
 		const auto itemId = static_cast<joaat_t>(itemData->Key);

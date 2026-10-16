@@ -3,6 +3,7 @@
 #include "core/commands/Commands.hpp"
 #include "core/backend/FiberPool.hpp"
 #include "game/frontend/Menu.hpp"
+#include "core/frontend/CompactUI.hpp"
 
 namespace YimMenu
 {
@@ -20,7 +21,7 @@ namespace YimMenu
 			ImGui::PushFont(Menu::Font::g_ChildTitleFont);
 			ImGui::Text("%s", m_Name.c_str());
 			ImGui::PopFont();
-			ImGui::Separator();
+			if (!CompactUI::Active()) ImGui::Separator();
 			ImGui::Spacing();
 		}
 
@@ -37,7 +38,7 @@ namespace YimMenu
 			ImGui::PopID();
 			item_count++;
 
-			if (m_ItemsPerColumn != -1 && item_count % m_ItemsPerColumn == 0)
+			if (!CompactUI::Active() && m_ItemsPerColumn != -1 && item_count % m_ItemsPerColumn == 0)
 			{
 				ImGui::EndGroup();
 				ImGui::SameLine();
@@ -45,5 +46,6 @@ namespace YimMenu
 			}
 		}
 		ImGui::EndGroup();
+        if (CompactUI::Active()) ImGui::Dummy(ImVec2(0, 12));
 	}
 }
