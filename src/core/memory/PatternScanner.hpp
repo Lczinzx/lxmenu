@@ -9,15 +9,17 @@ namespace YimMenu
 {
 	class Module;
 	using PatternFunc = std::function<void(PointerCalculator)>;
+	enum class PatternCachePolicy { Validate, Bypass };
 
 	class PatternScanner
 	{
 	private:
 		const Module* m_Module;
+		PatternCachePolicy m_CachePolicy;
 		std::vector<std::pair<const IPattern*, PatternFunc>> m_Patterns;
 
 	public:
-		PatternScanner(const Module* module);
+		PatternScanner(const Module* module, PatternCachePolicy cachePolicy = PatternCachePolicy::Validate);
 
 		template<Signature S>
 		void Add(const Pattern<S>& pattern, const PatternFunc& func);

@@ -14,7 +14,8 @@ Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface 
 - Torque do veículo configurável de 20% a 180%, desativado por padrão, com opção de aplicar somente ao acelerar.
 - Jogadores salvos com busca por nome/ID, filtros online/acompanhados e ordenação por estado.
 - Funções preservadas da base: veículos, teletransporte, inventário, personagem e scripts.
-- Correções em cache, limites numéricos, listas, IDs de controles e seleção de jogadores.
+- Cache de assinaturas validado antes do uso: endereços fora da imagem, páginas ilegíveis ou bytes alterados são rejeitados e pesquisados novamente. Busca Lua em memória não reutiliza nem sobrescreve o cache de inicialização.
+- Correções em limites numéricos, listas, IDs de controles e seleção de jogadores.
 - Restauração serializada de opções para evitar callbacks fora de ordem.
 - Preparo normal opcional ao abrir o Home/Social Club.
 - Diagnóstico passivo no log: estados da sessão, perda dos pares, contadores de eventos de conexão, aviso de NAT e relay disponível. Registra revisão do fonte e versões lidas do jogo/Online. Motivos não expostos pela interface do jogo permanecem explicitamente desconhecidos; não constitui correção comprovada de NAT ou das quedas.
@@ -30,6 +31,8 @@ Para hospedar amigos, use **Rede → Sessão → Entrar → Criar sessão normal
 **Não há garantia de conexão 100% estável.** A base documenta desconexões por heartbeat com anfitriões protegidos pelo BattlEye. Selecionar sessões compatíveis não corrige esse requisito em sessões convencionais. Consulte [STATUS.md](docs/STATUS.md).
 
 Dinheiro para terceiros permanece experimental, sem crédito online confirmado. RP para outros jogadores não está implementado. Compilação e testes offline não comprovam efeitos no GTA ou salvamento na conta.
+
+No teste relatado pelo usuário, a tentativa experimental de aplicar o nível nesta sessão não teve efeito observado. A revisão atual acrescenta um diagnóstico final para distinguir gravação recusada, estado indisponível e gravação aceita sem atualização observada. Não apresenta essa tentativa como corrigida.
 
 ## Download e uso
 

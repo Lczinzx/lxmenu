@@ -3,6 +3,7 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <format>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -40,6 +41,9 @@ namespace YimMenu
         inline std::vector<bool> disabled;
         inline int characterReads = 0, sessionRank = 30, sessionRP = 177100, yields = 0;
         inline bool applyLiveOnYield = false;
+        inline std::vector<std::string> logs;
+        template<class... Args> void Log(std::format_string<Args...> format,Args&&... args)
+        { logs.push_back(std::format(format,std::forward<Args>(args)...)); }
         inline void Reset()
         {
             active = started = playing = exists = isPed = modelIsPed = characterReadable = rankReadable = rpReadable = resolves = accepts = true;
@@ -48,6 +52,7 @@ namespace YimMenu
             snapshot = std::make_shared<const PlayerInfoList>(PlayerInfoList{PlayerInfoSnapshot{}});
             writes.clear(); jobs.clear(); onCharacterRead = {}; click.clear(); rankInput = {}; disabled.clear(); characterReads = 0; sessionRank = 30; sessionRP = 177100; yields = 0; applyLiveOnYield = false;
             g_Running = true;
+            logs.clear();
         }
         inline void Drain() { auto pending = std::exchange(jobs, {}); for (auto& job : pending) job(); }
         inline bool Disabled() { for (bool value : disabled) if (value) return true; return false; }

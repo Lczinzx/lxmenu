@@ -28,6 +28,21 @@ namespace YimMenu::LiveRankPlan
     }
     enum class Result { InvalidRequest, Expired, Unavailable, TargetChanged, NativeRejected,
         Observed, NotObserved, InterruptedAfterWrite };
+    inline constexpr const char* ResultName(Result result)
+    {
+        switch (result)
+        {
+        case Result::InvalidRequest: return "invalid_request";
+        case Result::Expired: return "expired";
+        case Result::Unavailable: return "unavailable";
+        case Result::TargetChanged: return "target_changed";
+        case Result::NativeRejected: return "native_rejected";
+        case Result::Observed: return "observed";
+        case Result::NotObserved: return "not_observed";
+        case Result::InterruptedAfterWrite: return "interrupted_after_write";
+        }
+        return "unknown";
+    }
 
     template<class Backend> Result Execute(const RankPlan::Request& request, Backend& backend)
     {

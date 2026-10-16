@@ -78,8 +78,25 @@ namespace YimMenu::Submenus
         };
         struct LiveRankNativeBackend : RankNativeBackend
         {
+            mutable std::optional<LiveRankPlan::Values> firstValues, lastValues;
+            mutable int samples = 0;
+            mutable bool writeAttempted = false, writeAccepted = false;
+            mutable Plan::Availability lastAvailability = Plan::Availability::Unavailable;
+            Plan::Context Read() const
+            {
+                auto context = RankNativeBackend::Read();
+                lastAvailability = context.availability;
+                return context;
+            }
+            bool Write(joaat_t stat, int rp, bool save) const
+            {
+                writeAttempted = true;
+                writeAccepted = RankNativeBackend::Write(stat, rp, save);
+                return writeAccepted;
+            }
             auto ValuesFor(const Plan::Identity& target) const -> std::optional<LiveRankPlan::Values>
             {
+                ++samples;
                 const auto view = CaptureRankView();
                 if (!view.context.Valid() || view.context.identity != target || !view.rank || !view.rp) return {};
                 const auto players = YimMenu::Players::GetInfoSnapshot();
@@ -90,11 +107,24 @@ namespace YimMenu::Submenus
                         || info.identity.epoch != target.epoch || info.identity.generation != target.generation) continue;
                     auto player = YimMenu::Players::Resolve(info.identity);
                     if (!player.GetHandle()) return {};
-                    return LiveRankPlan::Values{*view.rank, *view.rp, player.GetRank(), player.GetRP()};
+                    auto values = LiveRankPlan::Values{*view.rank, *view.rp, player.GetRank(), player.GetRP()};
+                    if (!firstValues) firstValues = values;
+                    lastValues = values;
+                    return values;
                 }
                 return {};
             }
             void Yield() const { ScriptMgr::Yield(); }
+            void LogResult(const Plan::Request& request, LiveRankPlan::Result result) const
+            {
+                const auto before = firstValues.value_or(LiveRankPlan::Values{-1,-1,-1,-1});
+                const auto last = lastValues.value_or(LiveRankPlan::Values{-1,-1,-1,-1});
+                LOGF(INFO, "[lxmenu rank] mode=live character={} requested_rank={} requested_rp={} result={} write_attempted={} native_accepted={} samples={} availability={} first_values_available={} first_stat_rank={} first_stat_rp={} first_session_rank={} first_session_rp={} last_values_available={} last_stat_rank={} last_stat_rp={} last_session_rank={} last_session_rp={} cloud_persistence=not_verified",
+                    request.target.character, request.rank, request.rp, LiveRankPlan::ResultName(result),
+                    writeAttempted, writeAccepted, samples, static_cast<int>(lastAvailability), firstValues.has_value(),
+                    before.statsRank, before.statsRP, before.sessionRank, before.sessionRP, lastValues.has_value(),
+                    last.statsRank, last.statsRP, last.sessionRank, last.sessionRP);
+            }
         };
         std::string LiveResultMessage(LiveRankPlan::Result result)
         {
@@ -164,7 +194,9 @@ namespace YimMenu::Submenus
                                 if (live)
                                 {
                                     LiveRankNativeBackend backend;
-                                    result = LiveResultMessage(LiveRankPlan::Execute(*request, backend));
+                                    const auto outcome = LiveRankPlan::Execute(*request, backend);
+                                    backend.LogResult(*request, outcome);
+                                    result = LiveResultMessage(outcome);
                                 }
                                 else
                                 {

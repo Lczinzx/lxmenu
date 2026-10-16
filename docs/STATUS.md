@@ -2,6 +2,16 @@
 
 O alvo é **GTA V Online Enhanced em Windows x64**. Esta é uma versão personalizada independente.
 
+## Revisão do cache e diagnóstico de nível — 16/10/2026
+
+A base de comparação desta revisão é a **build-20**. Consulte a [release e seus arquivos](https://github.com/Lczinzx/lxmenu/releases) para confirmar qual compilação foi publicada; os resultados locais abaixo não substituem a aprovação do CI.
+
+O scanner passa a validar cada assinatura armazenada antes de encaminhar o endereço ao consumidor: limites da imagem PE, páginas legíveis e correspondência dos bytes fixos. Entradas obsoletas são pesquisadas novamente. Endereços válidos dentro da imagem continuam aceitos mesmo além da janela histórica de busca; essa janela não foi ampliada. As três alterações de atributos já existentes são aplicadas somente depois que todas as assinaturas da etapa foram resolvidas, preservando seus endereços e valores. A busca de memória feita por Lua usa a memória atual e não lê nem altera o cache de inicialização.
+
+O usuário relatou que **Tentar aplicar nesta sessão (experimental)** não mudou o nível. A revisão acrescenta uma linha final `[lxmenu rank]` com resultado, tentativa/aceitação da gravação e valores observados antes/depois, sem IDs de conta ou jogadores. Não acrescenta gravações, novas tentativas ou troca automática de sessão. Nível instantâneo e persistência continuam sem correção comprovada.
+
+A candidata já passou por **1.264 verificações offline em 66 executáveis**, incluindo 33 verificações do scanner de produção com memória e proteções de página reais do Windows; módulo/cache e chamadas GTA são simulados onde indicado. Compilação x64 aprovada. Não houve execução ou injeção da DLL no jogo. O defeito de cache foi reproduzido offline; sua relação com o NAT ou as quedas relatadas não foi demonstrada.
+
 ## Diagnóstico ampliado após a build-16 — 16/10/2026
 
 O primeiro log real registra a perda dos outros jogadores às 15:34:49: de 12 para 1, com troca para anfitrião local. Isso ocorreu aos 185.140 ms da sessão observada, embora o monitor estivesse ativo havia 299.671 ms. O arquivo não informa o motivo da separação ou o diagnóstico de NAT. O horário de compilação é compatível com a publicação recente, mas o banner antigo não identifica tag/commit.

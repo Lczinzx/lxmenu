@@ -1,6 +1,20 @@
-# lxmenu — diagnóstico de conexão e NAT
+# lxmenu — validação do cache e diagnóstico de nível
 
-Versão experimental para GTA V Online Enhanced, Windows x64. Acrescenta observabilidade à build-16 e preserva suas correções e funções existentes.
+Versão experimental para GTA V Online Enhanced, Windows x64. Revisão sobre a build-20; publicação depende do CI e da conferência do pacote.
+
+## Revisão atual
+
+- Valida endereços e bytes de assinaturas em cache antes de usá-los. Uma entrada inválida ou obsoleta dispara nova busca, sem encaminhar o endereço rejeitado ao consumidor.
+- Evita acessar páginas sem leitura e preserva assinaturas válidas que cruzam regiões legíveis. Mantém a janela de busca histórica.
+- Resolve as assinaturas da etapa de atributos antes de aplicar as três alterações já existentes, com os mesmos endereços e valores.
+- Mantém a busca Lua em memória separada do cache de inicialização.
+- Acrescenta um diagnóstico final da tentativa de nível na sessão, diferenciando gravação recusada, ausência de estado e gravação aceita sem efeito observado. Não altera o método de gravação, não repete pedidos nem troca a sessão.
+
+**Resultado conhecido do nível:** o usuário informou que a tentativa experimental não teve efeito. O diagnóstico adicional não constitui uma correção de nível instantâneo.
+
+Validação local: **1.264 verificações em 66 executáveis** e compilação x64 aprovadas. Os testes não abrem o GTA nem comprovam estabilidade online ou salvamento. Incluem 33 verificações do scanner de produção, com páginas reais do Windows e módulo/cache simulados.
+
+## Diagnósticos de conexão preservados
 
 **NAT e quedas com amigos continuam sem correção comprovada no GTA.** O log recebido registra perda dos pares, sem motivo detalhado. Não foi aplicado um ajuste de rede por suposição nem um novo bypass.
 

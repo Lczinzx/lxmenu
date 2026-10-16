@@ -1,6 +1,7 @@
 #include "RankEditorTest.hpp"
 #include <iostream>
 #include <stdexcept>
+#define LOGF(level, ...) YimMenu::RankEditorTest::Log(__VA_ARGS__)
 #include "../../src/game/frontend/submenus/Recovery/RankEditor.cpp"
 
 void Check(bool ok, const char* text)
@@ -120,5 +121,18 @@ int main()
         "new live button reaches XP adapter and preserves balanced UI scopes");
     Check(LiveResultMessage(LiveRankPlan::Result::NotObserved).find("não foi confirmada") != std::string::npos,
         "accepted native with stale session never produces a success message");
+    Check(logs.size()==1&&logs.front().find("result=observed")!=std::string::npos&&logs.front().find("native_accepted=true")!=std::string::npos,
+        "actual live request logs one final observed outcome after verification");
+    Reset(); request=Plan::Prepare(ReadRankContext(),120,Plan::Clock::now()); RankEditorState noEffect; noEffect.Queue(*request,true); Drain();
+    Check(logs.size()==1&&logs.front().find("result=not_observed")!=std::string::npos&&logs.front().find("native_accepted=true")!=std::string::npos&&writes.size()==1,
+        "accepted XP with unchanged session logs failure to observe without another write");
+    Check(logs.front().find("first_session_rank=30")!=std::string::npos&&logs.front().find("last_session_rank=30")!=std::string::npos&&logs.front().find("123456789123")==std::string::npos,
+        "rank diagnostic records actual before and last values without account identity");
+    Reset(); request=Plan::Prepare(ReadRankContext(),120,Plan::Clock::now());accepts=false;RankEditorState rejectedLive;rejectedLive.Queue(*request,true);Drain();
+    Check(logs.size()==1&&logs.front().find("result=native_rejected")!=std::string::npos&&logs.front().find("native_accepted=false")!=std::string::npos,
+        "rejected XP native is distinguished from accepted but ineffective request");
+    Reset(); request=Plan::Prepare(ReadRankContext(),120,Plan::Clock::now());sessionRank=0;RankEditorState unavailable;unavailable.Queue(*request,true);Drain();
+    Check(logs.size()==1&&logs.front().find("result=unavailable")!=std::string::npos&&logs.front().find("write_attempted=false")!=std::string::npos&&writes.empty(),
+        "missing active state reports no write rather than claiming instant rank");
 
 }

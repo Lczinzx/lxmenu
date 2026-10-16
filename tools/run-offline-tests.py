@@ -23,6 +23,7 @@ names += ['casino_lifecycle_test', 'http_forward_test']
 names += ['cashier_transaction_test']
 names += ['native_hooks_test', 'node_context_test', 'event_ack_lifecycle_test', 'control_payload_reader_test']
 names += ['session_diagnostics_test']
+names += ['pattern_scanner_test']
 results = []
 for name in names:
     run = subprocess.run([str(folder / (name + '.exe'))], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)

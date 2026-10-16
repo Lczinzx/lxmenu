@@ -20,6 +20,7 @@ namespace YimMenu
 		const std::string_view Name() const;
 		inline const std::uintptr_t Base() const;
 		inline const std::uintptr_t Size() const;
+		inline std::uintptr_t ImageSize() const { return m_ImageSize; }
 		inline const std::uintptr_t End() const;
 
 		/**
@@ -78,6 +79,7 @@ namespace YimMenu
 		const std::string m_Name;
 		PointerCalculator m_Base;
 		std::uintptr_t m_Size;
+		std::uintptr_t m_ImageSize;
 	};
 
 	inline const std::uintptr_t Module::Base() const

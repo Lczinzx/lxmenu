@@ -63,7 +63,9 @@ namespace YimMenu::Lua
 
 			std::optional<PointerCalculator> found;
 
-			PatternScanner scanner(gta5);
+			// Lua asks for the current memory, which may already contain hooks.
+			// Do not reuse or overwrite startup offsets from another image state.
+			PatternScanner scanner(gta5, PatternCachePolicy::Bypass);
 			scanner.Add(pattern, [&](PointerCalculator pc) {
 				found.emplace(pc);
 			});

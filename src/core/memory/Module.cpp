@@ -6,12 +6,14 @@ namespace YimMenu
 	    m_Path(dllEntry->FullDllName.Buffer),
 	    m_Name(m_Path.filename().string()),
 	    m_Base(dllEntry->DllBase),
-	    m_Size(0)
+	    m_Size(0),
+	    m_ImageSize(0)
 	{
 		const auto ntHeader = GetNtHeader();
 		if (ntHeader)
 		{
 			m_Size = ntHeader->OptionalHeader.SizeOfCode;
+			m_ImageSize = ntHeader->OptionalHeader.SizeOfImage;
 		}
 	}
 
