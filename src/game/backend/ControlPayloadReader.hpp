@@ -41,11 +41,13 @@ namespace YimMenu
 		// receiver. Its body is deliberately not copied or interpreted here.
 		if (result.fromClient) return result;
 
-		if (result.length == 0 || result.length > result.data.size()
+		if (result.length > result.data.size()
 		    || !HasControlPayloadBits(buffer, result.length * 8))
 			return std::nullopt;
 
-		buffer.ReadArrayBytes(result.data.data(), static_cast<int>(result.length));
+		// Preserve the previous zero-filled result for an empty body.
+		if (result.length != 0)
+			buffer.ReadArrayBytes(result.data.data(), static_cast<int>(result.length));
 		return result;
 	}
 }

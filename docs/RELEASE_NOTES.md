@@ -6,7 +6,7 @@ Versão experimental para GTA V Online Enhanced, Windows x64. Reúne as correç�
 
 ## Correções
 
-- Validação do tamanho, do cabeçalho e do corpo antes de copiar comandos de controle da rede para o buffer local. Dados truncados, incompatíveis com a capacidade local e mensagens na direção delegada seguem intactos ao receptor original. Respostas existentes para entradas válidas são preservadas.
+- Validação do tamanho, do cabeçalho e do corpo antes de copiar comandos de controle da rede para o buffer local. Dados truncados, incompatíveis com a capacidade local e mensagens na direção delegada seguem intactos ao receptor original. Respostas existentes para entradas válidas são preservadas, incluindo o tratamento anterior de corpo vazio.
 - Confirmação de eventos (ACK) revalida índice e identidade dos participantes após callbacks, evitando escrita com jogador ausente, índice inválido ou slot reutilizado.
 - Escritas aninhadas da sincronização restauram o contexto anterior de objeto e destinatário.
 - Recarga das tabelas de funções nativas retira o registro antigo antes da reconstrução e registra a nova tabela. Limpeza respeita tamanho, endereço e propriedade das entradas, e é idempotente.

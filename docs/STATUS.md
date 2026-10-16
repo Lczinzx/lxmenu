@@ -4,7 +4,7 @@ O alvo é **GTA V Online Enhanced em Windows x64**. Esta é uma versão personal
 
 ## Revisões posteriores à build-12 — 16/10/2026
 
-A revisão mais recente valida comandos de controle antes de copiar o corpo recebido: cabeçalho completo, tamanho de 1 a 1028 bytes, bits restantes e aritmética de offsets. Inspeção ocorre sobre uma cópia do cursor. Entradas fora da capacidade local, truncadas ou na direção delegada seguem para o receptor original com o frame intacto. O tratamento existente de entradas válidas foi preservado. Compilação x64 e **1.198 verificações offline em 64 executáveis** aprovadas, incluindo 27 verificações do novo leitor com `datBitBuffer` real. Isso corrige um defeito de limites do cliente, sem comprovar a causa do NAT ou da queda de cinco minutos.
+A revisão mais recente valida comandos de controle antes de copiar o corpo recebido: cabeçalho completo, tamanho de 0 a 1028 bytes, bits restantes e aritmética de offsets. Inspeção ocorre sobre uma cópia do cursor. Entradas fora da capacidade local, truncadas ou na direção delegada seguem para o receptor original com o frame intacto. O tratamento existente de entradas válidas foi preservado. Compilação x64 e **1.198 verificações offline em 64 executáveis** aprovadas, incluindo 27 verificações do novo leitor com `datBitBuffer` real. Isso corrige um defeito de limites do cliente, sem comprovar a causa do NAT ou da queda de cinco minutos.
 
 O usuário confirmou que seu último teste foi com a build-12 do GitHub. As revisões abaixo ainda não tiveram execução confirmada no PC do GTA. A publicação experimental reúne essas correções e mantém os limites explícitos; o resultado da compilação publicada consta no workflow e nas notas da release.
 

@@ -113,7 +113,10 @@ int main()
 	check(!ReadControlPayload(fieldMaximum.Read()), "maximum 11-bit declaration cannot overrun destination");
 	Fixture zero;
 	zero.Header(0);
-	check(!ReadControlPayload(zero.Read()), "zero-byte body cannot supply an opcode byte");
+	const auto zeroPayload = ReadControlPayload(zero.Read());
+	check(zeroPayload && !zeroPayload->fromClient && zeroPayload->length == 0
+	        && std::all_of(zeroPayload->data.begin(), zeroPayload->data.end(), [](char byte) { return byte == 0; }),
+	    "zero-byte body preserves the previous zero-filled result without copying");
 
 	Fixture padded;
 	padded.Header(3, false, 15);
