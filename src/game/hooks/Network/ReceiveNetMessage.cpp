@@ -9,6 +9,7 @@
 #include "game/backend/ReliablePacketReader.hpp"
 #include "game/backend/PackedEventReader.hpp"
 #include "game/backend/ControlPayloadReader.hpp"
+#include "game/backend/ConnectionDiagnostics.hpp"
 #include "types/network/netEvent.hpp"
 #include "types/network/netMessage.hpp"
 #include "types/rage/datBitBuffer.hpp"
@@ -32,8 +33,12 @@ namespace YimMenu::Hooks
 		if (!g_Running)
 			return BaseHook::Get<Network::ReceiveNetMessage, DetourHook<decltype(&Network::ReceiveNetMessage)>>()->Original()(a1, mgr, event);
 
-		if (event->GetEventType() != rage::netEvent::Type::FrameReceived)
+		const auto transportType = event->GetEventType();
+		if (transportType != rage::netEvent::Type::FrameReceived)
+		{
+			g_ConnectionDiagnostics.ObserveTransport(static_cast<int>(transportType));
 			return BaseHook::Get<Network::ReceiveNetMessage, DetourHook<decltype(&Network::ReceiveNetMessage)>>()->Original()(a1, mgr, event);
+		}
 
 		// TODO: port security ID stuff from V1
 		auto fr_evt = reinterpret_cast<rage::netEventFrameReceived*>(event);
@@ -118,6 +123,7 @@ namespace YimMenu::Hooks
 		}
 		case rage::netMessage::Type::KickPlayer:
 		{
+			g_ConnectionDiagnostics.ObserveKickMessage();
 			if (!AnticheatBypass::IsFSLProvidingBattlEyeBypass())
 				return;
 			break;

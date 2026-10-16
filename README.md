@@ -17,7 +17,7 @@ Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface 
 - Correções em cache, limites numéricos, listas, IDs de controles e seleção de jogadores.
 - Restauração serializada de opções para evitar callbacks fora de ordem.
 - Preparo normal opcional ao abrir o Home/Social Club.
-- Diagnóstico passivo de sessão no log, com estados e contagem de jogadores.
+- Diagnóstico passivo no log: estados da sessão, perda dos pares, contadores de eventos de conexão, aviso de NAT e relay disponível. Registra revisão do fonte e versões lidas do jogo/Online. Motivos não expostos pela interface do jogo permanecem explicitamente desconhecidos; não constitui correção comprovada de NAT ou das quedas.
 
 ## Sessões e limites
 

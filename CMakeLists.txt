@@ -23,6 +23,16 @@ add_library(${PROJECT_NAME} MODULE ${SRC_FILES})
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "lxmenu")
 set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 23)
 
+# Identify the exact source in user logs without changing any game state.
+execute_process(COMMAND git rev-parse --short=12 HEAD
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    OUTPUT_VARIABLE LXMENU_SOURCE_REVISION OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET RESULT_VARIABLE LXMENU_GIT_RESULT)
+if(NOT LXMENU_GIT_RESULT EQUAL 0)
+    set(LXMENU_SOURCE_REVISION "unknown")
+endif()
+target_compile_definitions(${PROJECT_NAME} PRIVATE LXMENU_SOURCE_REVISION="${LXMENU_SOURCE_REVISION}")
+
 target_precompile_headers(${PROJECT_NAME} PUBLIC "${SRC_DIR}/common.hpp")
 
 add_compile_definitions(

@@ -2,7 +2,21 @@
 
 O alvo é **GTA V Online Enhanced em Windows x64**. Esta é uma versão personalizada independente.
 
-## Revisões posteriores à build-12 — 16/10/2026
+## Diagnóstico ampliado após a build-16 — 16/10/2026
+
+O primeiro log real registra a perda dos outros jogadores às 15:34:49: de 12 para 1, com troca para anfitrião local. Isso ocorreu aos 185.140 ms da sessão observada, embora o monitor estivesse ativo havia 299.671 ms. O arquivo não informa o motivo da separação ou o diagnóstico de NAT. O horário de compilação é compatível com a publicação recente, mas o banner antigo não identifica tag/commit.
+
+A nova instrumentação mantém as decisões e o encaminhamento existentes. No receptor de rede, apenas incrementa contadores atômicos de `ConnectionError` (2), `ConnectionClosed` (3), `BandwidthExceeded` (6), `OutOfMemory` (7) e mensagens `KickPlayer` observadas. Esses contadores são cumulativos desde o carregamento da DLL, não identificam um jogador e não provam a causa de uma queda. O receptor original continua recebendo os mesmos eventos, argumentos e pacotes que recebia anteriormente. Não lê corpos de eventos de conexão com layout desconhecido.
+
+A amostragem no script, limitada a uma vez por segundo, acrescenta aviso nativo de NAT restrito, valor bruto do NAT local quando disponível, preferência de relay, uso de relay para anfitrião remoto válido/conectado e estados de login/cloud/credenciais. `host_relay=-1` significa informação indisponível; `local_nat_available=false` não deve ser interpretado como um tipo de NAT. Não há mapeamento presumido do enum bruto. `social_club` continua significando o painel aberto, não estado da conta. Não executa sondas externas, não altera NAT, portas, firewall ou pacotes e não oculta o aviso.
+
+As linhas `[lxmenu disconnect]` identificam **observações** de perda dos pares ou encerramento, com a contagem anterior e duração preservada da sessão. Quando a API disponível não expõe o motivo detalhado, o registro informa `reason=not_reported` / `detail_reason=not_exposed`; isso não é uma nova função que garanta a causa exata. As linhas `[lxmenu identity]` passam a identificar a revisão do fonte e as versões do jogo e do Online que a base lê.
+
+Validação local: **1.226 verificações offline em 65 executáveis** aprovadas, incluindo o adaptador real de diagnóstico com nativas simuladas, concorrência dos contadores e reprodução da sequência do log recebido. A compilação da DLL e o CI são reportados nas notas publicadas. A instrumentação ainda não foi testada no GTA. **O log anterior não demonstrou um defeito de rede específico a corrigir: NAT e permanência com amigos continuam sem solução comprovada; nenhum novo bypass ou ajuste especulativo foi acrescentado.**
+
+## Histórico até a build-16
+
+### Revisões posteriores à build-12 — 16/10/2026
 
 A revisão mais recente valida comandos de controle antes de copiar o corpo recebido: cabeçalho completo, tamanho de 0 a 1028 bytes, bits restantes e aritmética de offsets. Inspeção ocorre sobre uma cópia do cursor. Entradas fora da capacidade local, truncadas ou na direção delegada seguem para o receptor original com o frame intacto. O tratamento existente de entradas válidas foi preservado. Compilação x64 e **1.198 verificações offline em 64 executáveis** aprovadas, incluindo 27 verificações do novo leitor com `datBitBuffer` real. Isso corrige um defeito de limites do cliente, sem comprovar a causa do NAT ou da queda de cinco minutos.
 

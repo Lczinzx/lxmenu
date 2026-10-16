@@ -1,25 +1,29 @@
-# lxmenu — revisão de sincronização e validação de rede
+# lxmenu — diagnóstico de conexão e NAT
 
-Versão experimental para GTA V Online Enhanced, Windows x64. Reúne as correções locais posteriores à build-12. Versões anteriores permanecem disponíveis.
+Versão experimental para GTA V Online Enhanced, Windows x64. Acrescenta observabilidade à build-16 e preserva suas correções e funções existentes.
 
-**NAT e permanência com amigos ainda não têm correção comprovada no GTA.** Esta versão corrige defeitos do cliente; não deve ser apresentada como solução certificada da queda periódica ou como novo bypass de heartbeat.
+**NAT e quedas com amigos continuam sem correção comprovada no GTA.** O log recebido registra perda dos pares, sem motivo detalhado. Não foi aplicado um ajuste de rede por suposição nem um novo bypass.
 
-## Correções
+## O que muda
 
-- Validação do tamanho, do cabeçalho e do corpo antes de copiar comandos de controle da rede para o buffer local. Dados truncados, incompatíveis com a capacidade local e mensagens na direção delegada seguem intactos ao receptor original. Respostas existentes para entradas válidas são preservadas, incluindo o tratamento anterior de corpo vazio.
-- Confirmação de eventos (ACK) revalida índice e identidade dos participantes após callbacks, evitando escrita com jogador ausente, índice inválido ou slot reutilizado.
-- Escritas aninhadas da sincronização restauram o contexto anterior de objeto e destinatário.
-- Recarga das tabelas de funções nativas retira o registro antigo antes da reconstrução e registra a nova tabela. Limpeza respeita tamanho, endereço e propriedade das entradas, e é idempotente.
-- Interface compacta ajustada no renderizador nativo, com controles alinhados e fontes explícitas. IDs e callbacks existentes preservados; o exemplo visual usa dados simulados.
-- Requisições HTTP de transações deixam de ser redirecionadas. Compras grátis preserva cestas de fichas do cassino. Limpeza dos caça-níqueis valida a identidade do script após esperas. Isso não certifica correção do aviso de inventário do caixa.
-- O editor de nível mantém o pedido diferido anterior e acrescenta uma tentativa experimental nesta sessão: uma gravação de RP ativo, seguida de conferência nas estatísticas e no estado da sessão. Não troca de sessão automaticamente. Efeito real, desbloqueios e persistência não certificados.
+- Eventos de conexão: contadores dos códigos existentes de erro (2), fechamento (3), limite de banda (6), falta de memória (7) e mensagens de expulsão observadas. Contagem no receptor com armazenamento fixo e atômico, sem escrita em disco ou chamadas nativas na thread de rede.
+- Diagnóstico de NAT: aviso nativo de NAT restrito, NAT local bruto quando disponível, preferência de relay e uso de relay para o anfitrião remoto válido/conectado. Valores indisponíveis são distintos de falso/zero. Não altera NAT, portas, firewall, autenticação ou pacotes e não esconde o aviso.
+- Conta/rede: estados separados de login, Online, cloud e credenciais, sem confundir o painel Social Club fechado com conta desconectada.
+- Perda de sessão: nova linha com observação de perda dos pares/encerramento, contagem anterior e duração da sessão anterior. Corrige a lacuna de diagnóstico que apagava a duração ao registrar sessão inativa. O cronômetro do monitor permanece separado do tempo na sessão.
+- Identificação: revisão do código e versões do jogo/Online no log de inicialização.
 
-## Validação e limites
+Os contadores são cumulativos desde o carregamento da DLL e os estados são amostrados no máximo uma vez por segundo. Não há nomes de jogadores, IDs Rockstar ou IPs nesses novos registros. Nenhum corpo de evento de conexão com layout desconhecido é interpretado. Os callbacks, filtros e decisões de rede da build-16 permanecem; só foram acrescentadas observações.
 
-Compilação x64 e testes offline com chamadas GTA simuladas. O workflow acrescenta a contagem aprovada às notas publicadas. Nenhum GTA foi aberto ou DLL injetada nesta revisão.
+**Limite do motivo:** quando as estruturas disponíveis não informam um motivo detalhado, o log escreve `reason=not_reported` / `detail_reason=not_exposed`. Um evento de conexão fechada, uma mensagem de expulsão ou um aviso de NAT não é, por si só, prova da causa. Essa versão não promete identificar toda desconexão nem resolver a falha de heartbeat.
 
-O teste relatado pelo usuário ainda corresponde à build-12; as correções locais desta versão não tiveram validação no PC do GTA. O alerta de NAT não foi ocultado, e não foram importados bytes ou métodos privados de outros menus. A [documentação da base](https://github.com/YimMenu/YimMenuV2#common-issues) continua descrevendo falha de heartbeat com anfitriões legítimos.
+## Teste solicitado
 
-O catálogo de funções permanece parcial; não há garantia de 100% de funcionamento, estabilidade ou salvamento. Consulte o [estado das funções](https://github.com/Lczinzx/lxmenu/blob/main/docs/STATUS.md).
+Feche o GTA antes de substituir a DLL. Reproduza a entrada na sessão com amigos e aguarde o aviso ou separação. Depois feche normalmente e copie `%APPDATA%\lxmenu\cout.log` antes de abrir novamente. A opção **Registrar diagnóstico de sessão** vem ativada por padrão; se tiver sido desativada, reative-a no menu.
 
-Arquivos: lxmenu.dll e SHA256SUMS.txt. Código-fonte correspondente na tag da release. Encerre o jogo antes de trocar de DLL para evitar reutilizar o estado da anterior.
+## Verificação
+
+Testes offline de concorrência, limites de índice, dados ausentes, preservação das leituras, ausência de alteração dos campos NAT e limitação da frequência do adaptador real. O cenário do log recebido é reproduzido para distinguir 3min05 na sessão de quase cinco minutos no monitor. O workflow acrescenta a contagem aprovada e o commit de origem abaixo.
+
+Nenhum GTA foi aberto ou DLL injetada nesta revisão. O erro do caixa do cassino, nível instantâneo/salvamento e permanência com amigos não foram certificados. As versões anteriores permanecem disponíveis.
+
+Arquivos: `lxmenu.dll`, `SHA256SUMS.txt`; avisos obrigatórios e relatório offline acompanham a versão após a conferência da publicação. Código-fonte correspondente na tag.

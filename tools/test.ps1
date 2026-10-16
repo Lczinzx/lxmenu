@@ -26,6 +26,7 @@ $names += @('compact_ui_test')
 $names += @('casino_lifecycle_test','http_forward_test')
 $names += @('cashier_transaction_test')
 $names += @('native_hooks_test','node_context_test','event_ack_lifecycle_test','control_payload_reader_test')
+$names += @('session_diagnostics_test')
 foreach ($name in $names) {
     $argsForCompiler = @('/std:c++latest', '/EHsc', '/MD')
     if ($name -eq 'vehicle_performance_command_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'vehicle_performance_mocks'), '-I', (Join-Path $testRoot 'bool_async_mocks')) }
@@ -35,6 +36,7 @@ foreach ($name in $names) {
     if ($name -eq 'compact_ui_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'compact_ui_mocks')) }
     if ($name -eq 'casino_lifecycle_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'casino_mocks')) }
     if ($name -eq 'http_forward_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'http_forward_mocks')) }
+    if ($name -eq 'session_diagnostics_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'session_diagnostics_mocks')) }
     if ($name -eq 'cashier_transaction_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'shopping_mocks')) }
     if ($name -eq 'event_ack_lifecycle_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'event_ack_mocks')) }
     if ($name -eq 'node_context_test') { $argsForCompiler += @('-I', (Join-Path $testRoot 'node_context_mocks')) }

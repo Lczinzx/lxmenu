@@ -51,6 +51,10 @@ namespace YimMenu
 		if (!Pointers.Init())
 			goto EARLY_UNLOAD;
 
+		LOGF(INFO, "[lxmenu identity] source={} game={} online={} diagnostic_schema=2",
+		    LXMENU_SOURCE_REVISION, Pointers.GameVersion ? Pointers.GameVersion : "unknown",
+		    Pointers.OnlineVersion ? Pointers.OnlineVersion : "unknown");
+
 		AnticheatBypass::RunOnStartup();
 
 		Players::Init();

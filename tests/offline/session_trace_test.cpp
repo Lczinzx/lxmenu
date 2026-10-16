@@ -16,4 +16,14 @@ s.transition=true;e=trace.Observe(s,366000);check(e&&e->snapshot.transition,"tra
 s.active=false;s.started=false;e=trace.Observe(s,367000);check(e&&e->observedSessionMs==0,"session end clears observed age");
 s.active=true;s.started=true;e=trace.Observe(s,400000);check(e&&e->observedSessionMs==0,"new session restarts observed age");
 s.fastJoinReady=true;e=trace.Observe(s,400100);check(e&&e->snapshot.fastJoinReady,"callback readiness changes recorded");
+SessionTrace actual;s={};s.active=s.started=true;s.players=12;s.hostIndex=0;
+actual.Observe(s,114531);s.players=1;s.hosting=true;s.hostIndex=5;e=actual.Observe(s,299671);
+check(e&&e->peerLoss&&!e->sessionEnded&&e->previousPlayers==12&&e->observedSessionMs==185140,"user log reproduces peer loss at three minutes five seconds without assigning a cause");
+s.active=s.started=false;e=actual.Observe(s,309717);
+check(e&&e->sessionEnded&&!e->peerLoss&&e->observedSessionMs==0&&e->previousObservedSessionMs==195186,"session end retains previous observed duration separately from inactive age");
+SessionTrace nat;s={};s.active=s.started=true;s.players=4;nat.Observe(s,0);s.strictNatWarning=true;e=nat.Observe(s,1000);
+check(e&&e->changed&&e->snapshot.strictNatWarning&&!e->peerLoss,"NAT warning changes produce diagnostics without implying disconnection");
+s.connection.closed=1;e=nat.Observe(s,2000);check(e&&e->changed&&e->snapshot.connection.closed==1,"transport counters trigger a log even when session membership stays stable");
+s.transition=true;s.players=1;e=nat.Observe(s,3000);check(e&&!e->peerLoss,"intentional transition is not labelled as unexplained peer loss");
+SessionTrace solo;s={};s.active=s.started=true;s.players=1;solo.Observe(s,0);s.hosting=true;e=solo.Observe(s,1000);check(e&&!e->peerLoss,"existing solo session is not labelled as a new peer loss");
 }
