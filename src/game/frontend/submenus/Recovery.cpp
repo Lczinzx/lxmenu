@@ -36,10 +36,7 @@ namespace YimMenu::Submenus
 		businessGroup->AddItem(std::make_shared<CommandItem>("claimsafeearnings"_J));
 
 		casinoSlots->AddItem(std::make_shared<BoolCommandItem>("casinomanipulaterigslotmachines"_J));
-        casinoSlots->AddItem(std::make_shared<ImGuiItem>([] {
-            ImGui::TextWrapped("Experimental: esta opção altera resultados do minijogo e não confirma crédito ou salvamento de dinheiro na conta. Se o GTA mostrar erro de inventário ou preço, a transação não deve ser considerada concluída.");
-        }));
-		
+
 
 		main->AddItem(generalGroup);
 		businesses->AddItem(businessGroup);

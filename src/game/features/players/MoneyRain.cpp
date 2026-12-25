@@ -37,5 +37,5 @@ namespace YimMenu::Features
             Notifications::Show("Dinheiro", "Pedido de pacotes enviado. O credito na conta do jogador nao esta confirmado.", NotificationType::Warning);
         }
     };
-    static MoneyRain _MoneyRain{"lxmoneyrain", "Chuva de dinheiro (experimental)", "Solicita pacotes acima do jogador selecionado. Criacao, sincronizacao e credito precisam de teste no GTA Enhanced", 0, false};
+    static MoneyRain _MoneyRain{"lxmoneyrain", "Chuva de dinheiro", "Solicita pacotes acima do jogador selecionado.", 0, false};
 }

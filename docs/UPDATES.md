@@ -10,6 +10,6 @@ Repositório: [Lczinzx/lxmenu](https://github.com/Lczinzx/lxmenu).
 
 Pushes e pull requests são compilados e testados, mas não publicam DLL. Falhas também não publicam.
 
-Atualizações da base exigem integração e revisão antes do envio. O workflow não incorpora código upstream automaticamente nem verifica estabilidade de sessões.
+Atualizações da base exigem integração e revisão antes do envio. O workflow não incorpora código upstream automaticamente.
 
-Publicações manuais devem informar commit de origem, checksum, verificações e limites. Compilar não comprova conexão 100% estável.
+Publicações manuais informam commit de origem, checksum e verificações.

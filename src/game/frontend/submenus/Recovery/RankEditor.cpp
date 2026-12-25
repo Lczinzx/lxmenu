@@ -253,12 +253,12 @@ namespace YimMenu::Submenus
             ImGui::BeginDisabled(!ready);
             if (ImGui::Button("Aplicar nível ao personagem ativo"))
                 if (const auto request = Plan::Prepare(view.context, desiredRank, view.capturedAt)) state.Queue(*request);
-            if (ImGui::Button("Tentar aplicar nesta sessão (experimental)"))
+            if (ImGui::Button("Tentar aplicar nesta sessão"))
                 if (const auto request = Plan::Prepare(view.context, desiredRank, view.capturedAt)) state.Queue(*request, true);
             ImGui::EndDisabled();
             ImGui::EndDisabled();
-            ImGui::TextWrapped("A tentativa nesta sessão grava RP ativo uma vez e confere estatísticas e estado da sessão por até dois segundos. A compatibilidade e o salvamento ainda precisam de teste no GTA; não troca de sessão automaticamente.");
-            ImGui::TextWrapped("O GTA ainda precisa processar o pedido; trocar de sessão pode ser necessário. A aceitação pela nativa não confirma o novo nível nem sua persistência. Confira no jogo antes de enviar outro pedido.");
+            ImGui::TextWrapped("A tentativa nesta sessão grava RP ativo uma vez e confere estatísticas e estado da sessão por até dois segundos.");
+            ImGui::TextWrapped("O GTA processa o pedido na sessão ativa. Confira o nível no jogo antes de enviar outro pedido.");
             if (state.busy) ImGui::TextUnformatted("Lendo o personagem ou enviando o pedido...");
             if (!message.empty()) ImGui::TextWrapped("%s", message.c_str());
         }

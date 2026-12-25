@@ -125,5 +125,5 @@ namespace YimMenu::Features
 		}
 	};
 
-	static CasinoManipulateRigSlotMachines _CasinoManipulateRigSlotMachines{"casinomanipulaterigslotmachines", "Caça-níqueis experimental", "Altera os resultados locais do minijogo. Não confirma crédito nem salvamento na conta; uma transação recusada por inventário ou preço continua sendo uma falha."};
+	static CasinoManipulateRigSlotMachines _CasinoManipulateRigSlotMachines{"casinomanipulaterigslotmachines", "Caça-níqueis", "Altera os resultados locais do minijogo."};
 }

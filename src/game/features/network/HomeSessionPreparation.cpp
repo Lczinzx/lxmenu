@@ -41,5 +41,5 @@ namespace YimMenu::Features
 	};
 
 	static HomeSessionPreparation _HomeSessionPreparation{"lxhomeprepare", "Preparar entrada pelo Home",
-	    "Ao abrir o Social Club antes da transição, descarta pedidos antigos do menu e desativa busca exclusiva/entrada rápida uma vez. Preserva transições já iniciadas. Convites continuam pelo GTA; não corrige heartbeat nem garante permanência online."};
+	    "Ao abrir o Social Club antes da transição, descarta pedidos antigos do menu e desativa busca exclusiva/entrada rápida uma vez. Preserva transições já iniciadas. Convites continuam pelo GTA."};
 }
