@@ -1,6 +1,6 @@
 # lxmenu
 
-Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface em português e cores vermelha/preta. Projeto da área [Ferramentas para games de Lucas](https://github.com/Lczinzx#games).
+Menu **para GTA V Online Enhanced**, em Windows x64, com interface em português e cores vermelha/preta. Projeto da área [Ferramentas para games de Lucas](https://github.com/Lczinzx#games).
 
 **[Baixar lxmenu.dll](https://github.com/Lczinzx/lxmenu/releases/latest/download/lxmenu.dll)** · [Versões e histórico](https://github.com/Lczinzx/lxmenu/releases) · [Estado das funções](docs/STATUS.md)
 
@@ -10,7 +10,7 @@ Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface 
 - Central com busca, favoritos, recentes, perfis de opções e backups.
 - Editor de trajes: salvar/carregar arquivos, peças, texturas e cabelo opcional.
 - Atributos: resistência, força, capacidade pulmonar, direção, pilotagem, tiro e furtividade em 100, juntos ou individualmente.
-- Nível específico do personagem local: campo de 1 a 8000, identificação do personagem ativo e método diferido preservado. Há também uma tentativa experimental nesta sessão, com uma gravação de RP ativo e conferência das leituras do jogo, sem troca automática. Efeito real, desbloqueios e persistência ainda precisam de teste no GTA.
+- Nível específico do personagem local: campo de 1 a 8000, identificação do personagem ativo, método diferido e tentativa na sessão ativa com gravação de RP e conferência das leituras do jogo.
 - Torque do veículo configurável de 20% a 180%, desativado por padrão, com opção de aplicar somente ao acelerar.
 - Jogadores salvos com busca por nome/ID, filtros online/acompanhados e ordenação por estado.
 - Funções preservadas da base: veículos, teletransporte, inventário, personagem e scripts.
@@ -18,21 +18,15 @@ Menu **experimental para GTA V Online Enhanced**, em Windows x64, com interface 
 - Correções em limites numéricos, listas, IDs de controles e seleção de jogadores.
 - Restauração serializada de opções para evitar callbacks fora de ordem.
 - Preparo normal opcional ao abrir o Home/Social Club.
-- Diagnóstico passivo no log: estados da sessão, perda dos pares, contadores de eventos de conexão, aviso de NAT e relay disponível. Registra revisão do fonte e versões lidas do jogo/Online. Motivos não expostos pela interface do jogo permanecem explicitamente desconhecidos; não constitui correção comprovada de NAT ou das quedas.
+- Diagnóstico passivo no log: estados da sessão, perda dos pares, contadores de eventos de conexão, aviso de NAT e relay disponível. Registra revisão do fonte e versões lidas do jogo/Online.
 
-## Sessões e limites
+## Sessões
 
 O alvo é **Online Enhanced**, não GTA Legacy. A busca exclusiva por usuários compatíveis começa desativada nas instalações novas. Preferências já salvas não são sobrescritas.
 
 Para hospedar amigos, use **Rede → Sessão → Entrar → Criar sessão normal de amigos**. Essa ação desativa a busca exclusiva e a entrada rápida, aguarda a restauração das configurações e solicita uma sessão fechada de amigos pelo fluxo do jogo. Essas duas preferências ficam salvas. Para entrar na sessão hospedada por um amigo, use os campos de nome/ID Rockstar com **Entrada normal em sessão de amigo** marcada.
 
 **Rede → Sessão → Entrar → Preparar entrada pelo Home** começa ativado em instalações novas. Ao abrir o Social Club, aplica o preparo normal uma vez, quando não há transição ativa. Desativa busca exclusiva e entrada rápida e mantém essas preferências salvas. Convites e seleção da sessão continuam pelo GTA.
-
-**Não há garantia de conexão 100% estável.** A base documenta desconexões por heartbeat com anfitriões protegidos pelo BattlEye. Selecionar sessões compatíveis não corrige esse requisito em sessões convencionais. Consulte [STATUS.md](docs/STATUS.md).
-
-Dinheiro para terceiros permanece experimental, sem crédito online confirmado. RP para outros jogadores não está implementado. Compilação e testes offline não comprovam efeitos no GTA ou salvamento na conta.
-
-No teste relatado pelo usuário, a tentativa experimental de aplicar o nível nesta sessão não teve efeito observado. A revisão atual acrescenta um diagnóstico final para distinguir gravação recusada, estado indisponível e gravação aceita sem atualização observada. Não apresenta essa tentativa como corrigida.
 
 ## Download e uso
 

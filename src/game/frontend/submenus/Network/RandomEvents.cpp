@@ -373,7 +373,7 @@ namespace YimMenu::Submenus
 			ImGui::Checkbox("Aplicar em minutos", &minutes);
 			ImGui::TextWrapped("Valores: 0–2147483647 ms ou 0–35791 minutos.");
 			if (ImGui::Checkbox("Atualização rápida de coordenadas", &fast)) RequestFastCoordinates(fast, selectedEvent, snapshot.context);
-			ImGui::TextWrapped("Experimental: reduz a espera das coordenadas somente no evento selecionado. Desligado usa a espera original do jogo. O ajuste é restaurado ao desligar ou sair deste contexto de sessão.");
+			ImGui::TextWrapped("Reduz a espera das coordenadas somente no evento selecionado. Desligado usa a espera original do jogo. O ajuste é restaurado ao desligar ou sair deste contexto de sessão.");
 			ImGui::EndDisabled();
 		}));
 		return menu;

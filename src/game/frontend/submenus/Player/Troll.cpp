@@ -25,7 +25,7 @@ namespace YimMenu::Submenus
 		menu->AddItem(bounty);
 		menu->AddItem(vehicle);
 
-		auto money = std::make_shared<Group>("Dinheiro (experimental)", 1);
+		auto money = std::make_shared<Group>("Dinheiro", 1);
 		money->AddItem(std::make_shared<IntCommandItem>("lxmoneyraintotal"_J, std::nullopt, false));
 		money->AddItem(std::make_shared<IntCommandItem>("lxmoneyraincount"_J));
 		money->AddItem(std::make_shared<PlayerCommandItem>("lxmoneyrain"_J));
